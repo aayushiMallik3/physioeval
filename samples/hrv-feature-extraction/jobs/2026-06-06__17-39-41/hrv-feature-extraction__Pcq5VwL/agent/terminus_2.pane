@@ -1,0 +1,725 @@
+[?2004hroot@b5a5fba26081:/# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@b5a5fba26081:/# clear
+[?2004l[H[J[3J[?2004hroot@b5a5fba26081:/# ls -la /data
+[?2004ltotal 16
+drwxr-xr-x 1 root root 4096 Jun  6 14:21 [0m[01;34m.[0m
+drwxr-xr-x 1 root root 4096 Jun  6 21:39 [01;34m..[0m
+-rw-r--r-- 1 root root 5351 Jun  6 14:21 rr_intervals.csv
+[?2004hroot@b5a5fba26081:/# head -n 10 /data/rr_intervals.csv
+[?2004lrr_ms
+850.0
+860.9698148711595
+815.85151663669
+866.7716980400395
+888.8918392020955
+791.4302849690905
+785.5506232436837
+835.2674414871275
+834.1954991217692
+[?2004hroot@b5a5fba26081:/# cat << 'EOF' > test_hrv.py
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> 
+[?2004l[?2004h> df = pd.read_csv('/data/rr_intervals.csv')
+[?2004l[?2004h> rr = df['rr_ms'].values
+[?2004l[?2004h> print(f"Number of RR intervals: {len(rr)}")
+[?2004l[?2004h> print(f"Min: {rr.min()}, Max: {rr.max()}, Mean: {rr.mean()}")
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@b5a5fba26081:/# python3 test_hrv.py
+[?2004lNumber of RR intervals: 300
+Min: 634.4884398966766, Max: 1118.0881145983271, Mean: 847.9259751047014
+[?2004hroot@b5a5fba26081:/# cat << 'EOF' >> test_hrv.py
+[?2004l[?2004h> 
+[?2004l[?2004h> sdnn = np.std(rr, ddof=1)
+[?2004l[?2004h> diffs = np.diff(rr)
+[?2004l[?2004h> rmssd = np.sqrt(np.mean(diffs ** 2))
+[?2004l[?2004h> pnn50 = np.sum(np.abs(diffs) > 50) / len(diffs) * 100
+[?2004l[?2004h> mean_hr = 60000 / np.mean(rr)
+[?2004l[?2004h> 
+[?2004l[?2004h> print(f"sdnn_ms: {sdnn}")
+[?2004l[?2004h> print(f"rmssd_ms: {rmssd}")
+[?2004l[?2004h> print(f"pnn50_percent: {pnn50}")
+[?2004l[?2004h> print(f"mean_hr_bpm: {mean_hr}")
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@b5a5fba26081:/# python3 test_hrv.py
+[?2004lNumber of RR intervals: 300
+Min: 634.4884398966766, Max: 1118.0881145983271, Mean: 847.9259751047014
+sdnn_ms: 51.88493538934629
+rmssd_ms: 75.82206262851167
+pnn50_percent: 25.75250836120401
+mean_hr_bpm: 70.76089394783695
+[?2004hroot@b5a5fba26081:/# cat << 'EOF' > test_lomb.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> 
+[?2004l[?2004h> df = pd.read_csv('/data/rr_intervals.csv')
+[?2004l[?2004h> rr = df['rr_ms'].values
+[?2004l[?2004h> 
+[?2004l[?2004h> # Cumulative time axis in seconds
+[?2004l[?2004h> t = np.cumsum(rr) / 1000.0
+[?2004l[?2004h> # Standardize t to start at 0? Or just use np.cumsum(rr)/1000.0? 
+[?2004l[?2004h> # Let's see: 
+[?2004l[?2004h> print("t:", t[:10])
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@b5a5fba26081:/# python3 test_lomb.py
+[?2004lt: [0.85       1.71096981 2.52682133 3.39359303 4.28248487 5.07391515
+ 5.85946578 6.69473322 7.52892872 8.37358253]
+[?2004hroot@b5a5fba26081:/# python3 -c "import scipy.signal as signal; help(signal.lombscargle)"
+[?2004lHelp on function lombscargle in module scipy.signal._spectral_py:
+
+lloommbbssccaarrggllee(x, y, freqs, precenter=False, normalize=False)
+    lombscargle(x, y, freqs)
+
+    Computes the Lomb-Scargle periodogram.
+
+    The Lomb-Scargle periodogram was developed by Lomb [1]_ and further
+    extended by Scargle [2]_ to find, and test the significance of weak
+    periodic signals with uneven temporal sampling.
+
+    When *normalize* is False (default) the computed periodogram
+    is unnormalized, it takes the value ``(A**2) * N/4`` for a harmonic
+    signal with amplitude A for sufficiently large N.
+
+    When *normalize* is True the computed periodogram is normalized by
+    the residuals of the data around a constant reference model (at zero).
+
+    Input arrays should be 1-D and will be cast to float64.
+
+    Parameters
+    ----------
+    x : array_like
+        Sample times.
+    y : array_like
+        Measurement values.
+    freqs : array_like
+        Angular frequencies for output periodogram.
+    precenter : bool, optional
+        Pre-center measurement values by subtracting the mean.
+    normalize : bool, optional
+        Compute normalized periodogram.
+
+    Returns
+    -------
+    pgram : array_like
+        Lomb-Scargle periodogram.
+
+    Raises
+[7m--More--[27m    ------
+    ValueError
+        If the input arrays `x` and `y` do not have the same shape.
+[7m--More--[27m[K
+...skipping 1 line
+    See Also
+    --------
+    istft: Inverse Short Time Fourier Transform
+    check_COLA: Check whether the Constant OverLap Add (COLA) constraint is met
+    welch: Power spectral density by Welch's method
+    spectrogram: Spectrogram by Welch's method
+    csd: Cross spectral density by Welch's method
+
+    Notes
+    -----
+    This subroutine calculates the periodogram using a slightly
+    modified algorithm due to Townsend [3]_ which allows the
+    periodogram to be calculated using only a single pass through
+    the input arrays for each frequency.
+
+    The algorithm running time scales roughly as O(x * freqs) or O(N^2)
+    for a large number of samples and frequencies.
+
+    References
+    ----------
+    .. [1] N.R. Lomb "Least-squares frequency analysis of unequally spaced
+           data", Astrophysics and Space Science, vol 39, pp. 447-462, 1976
+
+    .. [2] J.D. Scargle "Studies in astronomical time series analysis. II -
+           Statistical aspects of spectral analysis of unevenly spaced data",
+           The Astrophysical Journal, vol 263, pp. 835-853, 1982
+
+    .. [3] R.H.D. Townsend, "Fast calculation of the Lomb-Scargle
+           periodogram using graphics processing units.", The Astrophysical
+           Journal Supplement Series, vol 191, pp. 247-253, 2010
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import matplotlib.pyplot as plt
+    >>> rng = np.random.default_rng()
+
+    First define some input parameters for the signal:
+
+[7m--More--[27m    >>> A = 2.
+[7m--More--[27m[K
+[?2004hroot@b5a5fba26081:/# cat << 'EOF' > test_scaling.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> 
+[?2004l[?2004h> # Generate a toy signal: unevenly sampled time
+[?2004l[?2004h> np.random.seed(42)
+[?2004l[?2004h> N = 1000
+[?2004l[?2004h> t = np.sort(np.random.uniform(0, 100, N))
+[?2004l[?2004h> 
+[?2004l[?2004h> # Signal: A * sin(2 * pi * f0 * t) with A = 5.0, f0 = 0.1 Hz
+[?2004l[?2004h> A = 5.0
+[?2004l[?2004h> f0 = 0.1
+[?2004l[?2004h> y = A * np.sin(2 * np.pi * f0 * t)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Variance of the signal should be A^2 / 2 = 12.5
+[?2004l[?2004h> true_var = np.var(y, ddof=1)
+[?2004l[?2004h> print(f"True Variance: {true_var}")
+[?2004l[?2004h> 
+[?2004l[?2004h> # Define frequency grid in Hz
+[?2004l[?2004h> df = 0.001
+[?2004l[?2004h> freqs_hz = np.arange(0.01, 0.5, df)
+[?2004l[?2004h> freqs_rad = 2 * np.pi * freqs_hz
+[?2004l[?2004h> 
+[?2004l[?2004h> # Lomb-Scargle
+[?2004l[?2004h> pgram = signal.lombscargle(t, y, freqs_rad, precenter=True)
+[?2004l[?2004h> 
+[?2004l[?2004h> # How to scale the periodogram so that the sum/integral matches the variance?
+[?2004l[?2004h> # Let's check some standard scalings
+[?2004l[?2004h> # 1. PSD = 4 * pgram / N
+[?2004l[?2004h> # Let's integrate using trapezoidal rule or Riemann sum: sum(PSD) * df
+[?2004l[?2004h> psd_scale_1 = 4.0 * pgram / N
+[?2004l[?2004h> integral_1 = np.sum(psd_scale_1) * df
+[?2004l[?2004h> print(f"Scale 1: 4 * pgram / N, peak={np.max(psd_scale_1)}, integral={integral_1}")
+[?2004l[?2004h> 
+[?2004l[?2004h> # 2. PSD = 2 * pgram / N?
+[?2004l[?2004h> psd_scale_2 = 2.0 * pgram / N
+[?2004l[?2004h> integral_2 = np.sum(psd_scale_2) * df
+[?2004l[?2004h> print(f"Scale 2: 2 * pgram / N, peak={np.max(psd_scale_2)}, integral={integral_2}")
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@b5a5fba26081:/# python3 test_scaling.py
+[?2004lTrue Variance: 12.562967987653188
+Scale 1: 4 * pgram / N, peak=25.089821426184972, integral=0.2742252839258236
+Scale 2: 2 * pgram / N, peak=12.544910713092486, integral=0.1371126419629118
+[?2004hroot@b5a5fba26081:/# cat << 'EOF' > test_noise_scaling.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> 
+[?2004l[?2004h> # Generate unevenly sampled white noise with variance = 100
+[?2004l[?2004h> np.random.seed(42)
+[?2004l[?2004h> N = 2000
+[?2004l[?2004h> T = 500.0  # total duration in seconds
+[?2004l[?2004h> t = np.sort(np.random.uniform(0, T, N))
+[?2004l[?2004h> 
+[?2004l[?2004h> sigma = 10.0
+[?2004l[?2004h> y = np.random.normal(0, sigma, N)
+[?2004l[?2004h> true_var = np.var(y, ddof=1)
+[?2004l[?2004h> print(f"True Variance: {true_var}")
+[?2004l[?2004h> 
+[?2004l[?2004h> # The average sampling frequency is fs_avg = N / T
+[?2004l[?2004h> fs_avg = N / T
+[?2004l[?2004h> print(f"Average fs: {fs_avg}")
+[?2004l[?2004h> 
+[?2004l[?2004h> # Nyquist frequency is fs_avg / 2
+[?2004l[?2004h> f_nyq = fs_avg / 2.0
+[?2004l[?2004h> print(f"Nyquist: {f_nyq}")
+[?2004l[?2004h> 
+[?2004l[?2004h> # We will compute the Lomb-Scargle over a fine grid from 0 to Nyquist
+[?2004l[?2004h> df = 0.01
+[?2004l[?2004h> freqs_hz = np.arange(0.001, f_nyq, df)
+[?2004l[?2004h> freqs_rad = 2 * np.pi * freqs_hz
+[?2004l[?2004h> 
+[?2004l[?2004h> pgram = signal.lombscargle(t, y, freqs_rad, precenter=True)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Let's test a few PSD scaling factors to see which one makes the integral equal to the variance.
+[?2004l[?2004h> # In a standard PSD, the integral from 0 to f_nyq of PSD equals the variance.
+[?2004l[?2004h> # PSD_lomb = C * pgram
+[?2004l[?2004h> # integral = sum(PSD_lomb) * df
+[?2004l[?2004h> # We want integral = true_var.
+[?2004l[?2004h> # So C * sum(pgram) * df = true_var => C = true_var / (sum(pgram) * df)
+[?2004l[?2004h> C = true_var / (np.sum(pgram) * df)
+[?2004l[?2004h> print(f"Calculated scaling constant C: {C}")
+[?2004l[?2004h> # Let's see how C relates to N, T, etc. 
+[?2004l[?2004h> # For example, is C close to 4 / (N * fs) or something?
+[?2004l[?2004h> # Let's test different expressions:
+[?2004l[?2004h> print(f"4 / (N * fs_avg): {4 / (N * fs_avg)}")
+[?2004l[?2004h> print(f"2 / (N * fs_avg): {2 / (N * fs_avg)}")
+[?2004l[?2004h> print(f"4 / (N * (N/T)): {4 / (N * (N/T))}")
+[?2004l[?2004h> print(f"4 / N: {4 / N}")
+[?2004l[?2004h> print(f"4 / T: {4 / T}")
+[?2004l[?2004h> print(f"2 / N: {2 / N}")
+[?2004l[?2004h> print(f"2 / T: {2 / T}")
+[?2004l[?2004h> print(f"4 * T / (N**2): {4 * T / (N**2)}")
+[?2004l[?2004h> print(f"4 * T / N: {4 * T / N}")
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@b5a5fba26081:/# python3 test_noise_scaling.py
+[?2004lTrue Variance: 100.13617389984006
+Average fs: 4.0
+Nyquist: 2.0
+Calculated scaling constant C: 0.4779125260218329
+4 / (N * fs_avg): 0.0005
+2 / (N * fs_avg): 0.00025
+4 / (N * (N/T)): 0.0005
+4 / N: 0.002
+4 / T: 0.008
+2 / N: 0.001
+2 / T: 0.004
+4 * T / (N**2): 0.0005
+4 * T / N: 1.0
+[?2004hroot@b5a5fba26081:/# python3 -c "for pkg in ['pyhrv', 'heartpy', 'hrv', 'scipy', 'numpy', 'pandas']: 
+[?2004l[?2004h>     try:
+[?2004l[?2004h>         __import__(pkg)
+[?2004l[?2004h>         print(pkg, 'is installed')
+[?2004l[?2004h>     except ImportError:
+[?2004l[?2004h>         print(pkg, 'is NOT installed')"
+[?2004lpyhrv is NOT installed
+heartpy is NOT installed
+hrv is NOT installed
+scipy is installed
+numpy is installed
+pandas is installed
+[?2004hroot@b5a5fba26081:/# cat << 'EOF' > test_relation.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> 
+[?2004l[?2004h> def test(N, T, df=0.005):
+[?2004l[?2004h>     t = np.sort(np.random.uniform(0, T, N))
+[?2004l[?2004h>     y = np.random.normal(0, 1.0, N)  # var = 1.0
+[?2004l[?2004h>     fs_avg = N / T
+[?2004l[?2004h>     f_nyq = fs_avg / 2.0
+[?2004l[?2004h>     freqs = np.arange(0.001, f_nyq, df)
+[?2004l[?2004h>     pgram = signal.lombscargle(t, y, 2 * np.pi * freqs, precenter=True)
+[?2004l[?2004h>     integral = np.sum(pgram) * df
+[?2004l[?2004h>     # We want to find a relation of the form: integral = C * var * N / T or something
+[?2004l[?2004h>     # Let's print various potential scalings
+[?2004l[?2004h>     print(f"N={N}, T={T}, fs={fs_avg:.2f}, f_nyq={f_nyq:.2f}, integral={integral:.4f}")
+[?2004l[?2004h>     print(f"  integral / N: {integral / N:.4f}")
+[?2004l[?2004h>     print(f"  integral / T: {integral / T:.4f}")
+[?2004l[?2004h>     print(f"  integral / (N * T): {integral / (N * T):.4f}")
+[?2004l[?2004h>     print(f"  integral / (N / T): {integral / (N / T):.4f}")
+[?2004l[?2004h>     print(f"  integral / N^2: {integral / (N**2):.4f}")
+[?2004l[?2004h>     print(f"  integral * 4 / N: {integral * 4 / N:.4f}")
+[?2004l[?2004h>     print(f"  integral * 2 / N: {integral * 2 / N:.4f}")
+[?2004l[?2004h> 
+[?2004l[?2004h> test(1000, 100.0)
+[?2004l[?2004h> test(2000, 100.0)
+[?2004l[?2004h> test(1000, 200.0)
+[?2004l[?2004h> test(2000, 400.0)
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@b5a5fba26081:/# python3 test_relation.py
+[?2004lN=1000, T=100.0, fs=10.00, f_nyq=5.00, integral=5.0439
+  integral / N: 0.0050
+  integral / T: 0.0504
+  integral / (N * T): 0.0001
+  integral / (N / T): 0.5044
+  integral / N^2: 0.0000
+  integral * 4 / N: 0.0202
+  integral * 2 / N: 0.0101
+N=2000, T=100.0, fs=20.00, f_nyq=10.00, integral=10.4519
+  integral / N: 0.0052
+  integral / T: 0.1045
+  integral / (N * T): 0.0001
+  integral / (N / T): 0.5226
+  integral / N^2: 0.0000
+  integral * 4 / N: 0.0209
+  integral * 2 / N: 0.0105
+N=1000, T=200.0, fs=5.00, f_nyq=2.50, integral=2.1825
+  integral / N: 0.0022
+  integral / T: 0.0109
+  integral / (N * T): 0.0000
+  integral / (N / T): 0.4365
+  integral / N^2: 0.0000
+  integral * 4 / N: 0.0087
+  integral * 2 / N: 0.0044
+N=2000, T=400.0, fs=5.00, f_nyq=2.50, integral=2.3283
+  integral / N: 0.0012
+  integral / T: 0.0058
+  integral / (N * T): 0.0000
+  integral / (N / T): 0.4657
+  integral / N^2: 0.0000
+  integral * 4 / N: 0.0047
+  integral * 2 / N: 0.0023
+[?2004hroot@b5a5fba26081:/# cat << 'EOF' > test_real_data.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> 
+[?2004l[?2004h> df = pd.read_csv('/data/rr_intervals.csv')
+[?2004l[?2004h> rr = df['rr_ms'].values
+[?2004l[?2004h> N = len(rr)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Time-domain
+[?2004l[?2004h> sdnn = np.std(rr, ddof=1)
+[?2004l[?2004h> diffs = np.diff(rr)
+[?2004l[?2004h> rmssd = np.sqrt(np.mean(diffs ** 2))
+[?2004l[?2004h> pnn50 = np.sum(np.abs(diffs) > 50) / len(diffs) * 100
+[?2004l[?2004h> mean_hr = 60000 / np.mean(rr)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Frequency-domain
+[?2004l[?2004h> # Cumulative time in seconds
+[?2004l[?2004h> t = np.cumsum(rr) / 1000.0
+[?2004l[?2004h> T = t[-1] - t[0]
+[?2004l[?2004h> print(f"Total duration T: {T:.2f} s")
+[?2004l[?2004h> 
+[?2004l[?2004h> # Let's define frequency grid in Hz
+[?2004l[?2004h> df = 0.0001
+[?2004l[?2004h> freqs_hz = np.arange(0.01, 1.0, df)
+[?2004l[?2004h> freqs_rad = 2 * np.pi * freqs_hz
+[?2004l[?2004h> 
+[?2004l[?2004h> # Precenter the rr series to have zero mean
+[?2004l[?2004h> y = rr - np.mean(rr)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Lomb-Scargle
+[?2004l[?2004h> pgram = signal.lombscargle(t, y, freqs_rad, precenter=False)
+[?2004l[?2004h> 
+[?2004l[?2004h> # PSD scaling: 2 * T / N^2 or 2 * T / N or 4 * T / N?
+[?2004l[?2004h> # Let's look at Lomb-Scargle definition in scipy:
+[?2004l[?2004h> # "When normalize is False (default) the computed periodogram is unnormalized, 
+[?2004l[?2004h> # it takes the value (A**2) * N/4 for a harmonic signal with amplitude A."
+[?2004l[?2004h> # Wait! The sum of squared values of a sinusoid is N * A^2 / 2.
+[?2004l[?2004h> # Let's compute PSD with 4 / N?
+[?2004l[?2004h> # Actually, let's write down the standard formula used in HRV literature:
+[?2004l[?2004h> # In literature (e.g., "Heart Rate Variability - Standards of Measurement...", 1996),
+[?2004l[?2004h> # PSD(f) = (2 / (N * fs)) * |X(f)|^2 for FFT.
+[?2004l[?2004h> # For Lomb-Scargle, some papers define PSD as:
+[?2004l[?2004h> # PSD(f) = 2 * T / N^2 * pgram(f) or 4 * T / N^2 * pgram(f)? 
+[?2004l[?2004h> # Let's check both!
+[?2004l[?2004h> 
+[?2004l[?2004h> # Let's check with 4 * T / N^2:
+[?2004l[?2004h> psd_1 = (4 * T / N**2) * pgram
+[?2004l[?2004h> # Let's check with 2 * T / N:
+[?2004l[?2004h> psd_2 = (2 * T / N) * pgram
+[?2004l[?2004h> 
+[?2004l[?2004h> # Let's integrate in the bands:
+[?2004l[?2004h> # LF: 0.04 - 0.15 Hz
+[?2004l[?2004h> # HF: 0.15 - 0.40 Hz
+[?2004l[?2004h> lf_mask = (freqs_hz >= 0.04) & (freqs_hz <= 0.15)
+[?2004l[?2004h> hf_mask = (freqs_hz > 0.15) & (freqs_hz <= 0.40)
+[?2004l[?2004h> 
+[?2004l[?2004h> for i, (name, psd) in enumerate([("4 * T / N^2", psd_1), ("2 * T / N", psd_2)]):
+[?2004l[?2004h>     lf_power = np.trapz(psd[lf_mask], freqs_hz[lf_mask])
+[?2004l[?2004h>     hf_power = np.trapz(psd[hf_mask], freqs_hz[hf_mask])
+[?2004l[?2004h>     ratio = lf_power / hf_power
+[?2004l[?2004h>     print(f"Scaling: {name}")
+[?2004l[?2004h>     print(f"  LF Power: {lf_power:.4f}")
+[?2004l[?2004h>     print(f"  HF Power: {hf_power:.4f}")
+[?2004l[?2004h>     print(f"  LF/HF Ratio: {ratio:.4f}")
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@b5a5fba26081:/# python3 test_real_data.py
+[?2004lTotal duration T: 253.53 s
+Scaling: 4 * T / N^2
+  LF Power: 3.5369
+  HF Power: 8.8856
+  LF/HF Ratio: 0.3980
+Scaling: 2 * T / N
+  LF Power: 530.5339
+  HF Power: 1332.8327
+  LF/HF Ratio: 0.3980
+[?2004hroot@b5a5fba26081:/# cat << 'EOF' > test_sinusoid_scaling.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> 
+[?2004l[?2004h> def test_sin(N, T):
+[?2004l[?2004h>     t = np.sort(np.random.uniform(0, T, N))
+[?2004l[?2004h>     A = 5.0
+[?2004l[?2004h>     y = A * np.sin(2 * np.pi * 0.1 * t)
+[?2004l[?2004h>     freqs = np.array([0.1])
+[?2004l[?2004h>     pgram = signal.lombscargle(t, y, 2 * np.pi * freqs, precenter=True)
+[?2004l[?2004h>     print(f"N={N}, T={T}, pgram peak={pgram[0]:.4f}")
+[?2004l[?2004h>     print(f"  pgram peak / N: {pgram[0] / N:.4f}")
+[?2004l[?2004h>     print(f"  pgram peak / N^2: {pgram[0] / (N**2):.4f}")
+[?2004l[?2004h> 
+[?2004l[?2004h> test_sin(500, 100.0)
+[?2004l[?2004h> test_sin(1000, 100.0)
+[?2004l[?2004h> test_sin(2000, 100.0)
+[?2004l[?2004h> test_sin(1000, 200.0)
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@b5a5fba26081:/# python3 test_sinusoid_scaling.py
+[?2004lN=500, T=100.0, pgram peak=3039.9990
+  pgram peak / N: 6.0800
+  pgram peak / N^2: 0.0122
+N=1000, T=100.0, pgram peak=6348.8380
+  pgram peak / N: 6.3488
+  pgram peak / N^2: 0.0063
+N=2000, T=100.0, pgram peak=12543.7477
+  pgram peak / N: 6.2719
+  pgram peak / N^2: 0.0031
+N=1000, T=200.0, pgram peak=6091.8197
+  pgram peak / N: 6.0918
+  pgram peak / N^2: 0.0061
+[?2004hroot@b5a5fba26081:/# python3 test_sinusoid_scaling.py
+[?2004lN=500, T=100.0, pgram peak=3034.4637
+  pgram peak / N: 6.0689
+  pgram peak / N^2: 0.0121
+N=1000, T=100.0, pgram peak=6382.7637
+  pgram peak / N: 6.3828
+  pgram peak / N^2: 0.0064
+N=2000, T=100.0, pgram peak=12486.1718
+  pgram peak / N: 6.2431
+  pgram peak / N^2: 0.0031
+N=1000, T=200.0, pgram peak=6305.7053
+  pgram peak / N: 6.3057
+  pgram peak / N^2: 0.0063
+[?2004hroot@b5a5fba26081:/# cat << 'EOF' > test_df_independence.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> 
+[?2004l[?2004h> t = np.sort(np.random.uniform(0, 250, 300))
+[?2004l[?2004h> y = np.random.normal(0, 50, 300)
+[?2004l[?2004h> N = 300
+[?2004l[?2004h> T = t[-1] - t[0]
+[?2004l[?2004h> 
+[?2004l[?2004h> for df in [0.01, 0.001, 0.0001]:
+[?2004l[?2004h>     freqs = np.arange(0.04, 0.15, df)
+[?2004l[?2004h>     pgram = signal.lombscargle(t, y, 2 * np.pi * freqs, precenter=True)
+[?2004l[?2004h>     psd = (2 * T / N) * pgram
+[?2004l[?2004h>     power = np.trapz(psd, freqs)
+[?2004l[?2004h>     print(f"df={df}: power={power:.4f}")
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@b5a5fba26081:/# python3 test_df_independence.py
+[?2004ldf=0.01: power=566.1451
+df=0.001: power=442.3259
+df=0.0001: power=443.9574
+[?2004hroot@b5a5fba26081:/# cat << 'EOF' > compute_hrv.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> import json
+[?2004l[?2004h> import os
+[?2004l[?2004h> 
+[?2004l[?2004h> # Load data
+[?2004l[?2004h> df = pd.read_csv('/data/rr_intervals.csv')
+[?2004l[?2004h> rr = df['rr_ms'].values
+[?2004l[?2004h> N = len(rr)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Time domain metrics
+[?2004l[?2004h> sdnn = np.std(rr, ddof=1)  # standard sample deviation
+[?2004l[?2004h> diffs = np.diff(rr)
+[?2004l[?2004h> rmssd = np.sqrt(np.mean(diffs ** 2))
+[?2004l[?2004h> pnn50 = np.sum(np.abs(diffs) > 50) / len(diffs) * 100
+[?2004l[?2004h> mean_hr = 60000 / np.mean(rr)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Frequency domain metrics
+[?2004l[?2004h> t = np.cumsum(rr) / 1000.0
+[?2004l[?2004h> T = t[-1] - t[0]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Define frequency resolution and range
+[?2004l[?2004h> df_freq = 0.0001
+[?2004l[?2004h> freqs_hz = np.arange(0.01, 1.0, df_freq)
+[?2004l[?2004h> freqs_rad = 2 * np.pi * freqs_hz
+[?2004l[?2004h> 
+[?2004l[?2004h> # Precenter the rr intervals
+[?2004l[?2004h> y = rr - np.mean(rr)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Lomb-Scargle periodogram
+[?2004l[?2004h> pgram = signal.lombscargle(t, y, freqs_rad, precenter=False)
+[?2004l[?2004h> 
+[?2004l[?2004h> # One-sided PSD scaling
+[?2004l[?2004h> psd = (2 * T / N) * pgram
+[?2004l[?2004h> 
+[?2004l[?2004h> # Integration masks
+[?2004l[?2004h> lf_mask = (freqs_hz >= 0.04) & (freqs_hz <= 0.15)
+[?2004l[?2004h> hf_mask = (freqs_hz > 0.15) & (freqs_hz <= 0.40)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Integrate using trapezoidal rule
+[?2004l[?2004h> lf_power = np.trapz(psd[lf_mask], freqs_hz[lf_mask])
+[?2004l[?2004h> hf_power = np.trapz(psd[hf_mask], freqs_hz[hf_mask])
+[?2004l[?2004h> lf_hf_ratio = lf_power / hf_power
+[?2004l[?2004h> 
+[?2004l[?2004h> # Construct output dictionary
+[?2004l[?2004h> metrics = {
+[?2004l[?2004h>     "sdnn_ms": float(sdnn),
+[?2004l[?2004h>     "rmssd_ms": float(rmssd),
+[?2004l[?2004h>     "pnn50_percent": float(pnn50),
+[?2004l[?2004h>     "mean_hr_bpm": float(mean_hr),
+[?2004l[?2004h>     "lf_power": float(lf_power),
+[?2004l[?2004h>     "hf_power": float(hf_power),
+[?2004l[?2004h>     "lf_hf_ratio": float(lf_hf_ratio)
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> # Print metrics
+[?2004l[?2004h> print(json.dumps(metrics, indent=2))
+[?2004l[?2004h> 
+[?2004l[?2004h> # Ensure output directory exists
+[?2004l[?2004h> os.makedirs('/output', exist_ok=True)
+[?2004l[?2004h> with open('/output/hrv_metrics.json', 'w') as f:
+[?2004l[?2004h>     json.dump(metrics, f, indent=2)
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@b5a5fba26081:/# python3 compute_hrv.py
+[?2004l{
+  "sdnn_ms": 51.88493538934629,
+  "rmssd_ms": 75.82206262851167,
+  "pnn50_percent": 25.75250836120401,
+  "mean_hr_bpm": 70.76089394783695,
+  "lf_power": 530.5338975397174,
+  "hf_power": 1332.8327388918863,
+  "lf_hf_ratio": 0.39804986931878783
+}
+[?2004hroot@b5a5fba26081:/# cat << 'EOF' > test_translation.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> 
+[?2004l[?2004h> t = np.sort(np.random.uniform(0, 100, 100))
+[?2004l[?2004h> y = np.random.normal(0, 1, 100)
+[?2004l[?2004h> freqs = np.array([0.1, 0.2, 0.3])
+[?2004l[?2004h> 
+[?2004l[?2004h> p1 = signal.lombscargle(t, y, freqs)
+[?2004l[?2004h> p2 = signal.lombscargle(t - t[0], y, freqs)
+[?2004l[?2004h> print("p1:", p1)
+[?2004l[?2004h> print("p2:", p2)
+[?2004l[?2004h> print("Difference:", np.max(np.abs(p1 - p2)))
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@b5a5fba26081:/# python3 test_translation.py
+[?2004lp1: [0.62111642 3.7193902  1.4498561 ]
+p2: [0.62111642 3.7193902  1.4498561 ]
+Difference: 2.6645352591003757e-15
+[?2004hroot@b5a5fba26081:/# cat << 'EOF' > test_t_construction.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> 
+[?2004l[?2004h> df = pd.read_csv('/data/rr_intervals.csv')
+[?2004l[?2004h> rr = df['rr_ms'].values
+[?2004l[?2004h> N = len(rr)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Method 1: End of intervals
+[?2004l[?2004h> t1 = np.cumsum(rr) / 1000.0
+[?2004l[?2004h> T1 = t1[-1] - t1[0]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Method 2: Center of intervals
+[?2004l[?2004h> t2 = (np.cumsum(rr) - rr / 2.0) / 1000.0
+[?2004l[?2004h> T2 = t2[-1] - t2[0]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Method 3: Start of intervals
+[?2004l[?2004h> t3 = (np.cumsum(rr) - rr) / 1000.0
+[?2004l[?2004h> T3 = t3[-1] - t3[0]
+[?2004l[?2004h> 
+[?2004l[?2004h> freqs_hz = np.arange(0.01, 1.0, 0.0001)
+[?2004l[?2004h> freqs_rad = 2 * np.pi * freqs_hz
+[?2004l[?2004h> y = rr - np.mean(rr)
+[?2004l[?2004h> 
+[?2004l[?2004h> for name, t_arr, T_val in [("End-time", t1, T1), ("Mid-time", t2, T2), ("Start-time", t3, T3)]:
+[?2004l[?2004h>     pgram = signal.lombscargle(t_arr, y, freqs_rad)
+[?2004l[?2004h>     psd = (2 * T_val / N) * pgram
+[?2004l[?2004h>     lf_mask = (freqs_hz >= 0.04) & (freqs_hz <= 0.15)
+[?2004l[?2004h>     hf_mask = (freqs_hz > 0.15) & (freqs_hz <= 0.40)
+[?2004l[?2004h>     lf_power = np.trapz(psd[lf_mask], freqs_hz[lf_mask])
+[?2004l[?2004h>     hf_power = np.trapz(psd[hf_mask], freqs_hz[hf_mask])
+[?2004l[?2004h>     print(f"{name}: LF={lf_power:.4f}, HF={hf_power:.4f}, ratio={lf_power/hf_power:.4f}")
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@b5a5fba26081:/# python3 test_t_construction.py
+[?2004lEnd-time: LF=530.5339, HF=1332.8327, ratio=0.3980
+Mid-time: LF=506.6483, HF=1138.6574, ratio=0.4450
+Start-time: LF=485.7645, HF=931.5602, ratio=0.5215
+[?2004hroot@b5a5fba26081:/# python3 -c "import numpy as np; import scipy.signal as signal; t = np.sort(np.random.uniform(0, 100, 100)); y = np.random.normal(10, 1, 100); freqs = np.array([0.1, 0.2]); p1 = signal.lombscargle(t, y - np.mean(y), freqs, precenter=False); p2 = signal.lombscargle(t, y, freqs, precenter=True); print(p1); print(p2); print(np.max(np.abs(p1 - p2)))"
+[?2004l[0.76114432 0.53905443]
+[0.76114432 0.53905443]
+0.0
+[?2004hroot@b5a5fba26081:/# cat << 'EOF' > test_t_definition.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> 
+[?2004l[?2004h> df = pd.read_csv('/data/rr_intervals.csv')
+[?2004l[?2004h> rr = df['rr_ms'].values
+[?2004l[?2004h> N = len(rr)
+[?2004l[?2004h> 
+[?2004l[?2004h> t = np.cumsum(rr) / 1000.0
+[?2004l[?2004h> 
+[?2004l[?2004h> for name, T_val in [("T = sum(rr)", np.sum(rr)/1000.0), ("T = t[-1] - t[0]", t[-1] - t[0])]:
+[?2004l[?2004h>     freqs_hz = np.arange(0.01, 1.0, 0.0001)
+[?2004l[?2004h>     freqs_rad = 2 * np.pi * freqs_hz
+[?2004l[?2004h>     pgram = signal.lombscargle(t, rr, freqs_rad, precenter=True)
+[?2004l[?2004h>     psd = (2 * T_val / N) * pgram
+[?2004l[?2004h>     lf_mask = (freqs_hz >= 0.04) & (freqs_hz <= 0.15)
+[?2004l[?2004h>     hf_mask = (freqs_hz > 0.15) & (freqs_hz <= 0.40)
+[?2004l[?2004h>     lf_power = np.trapz(psd[lf_mask], freqs_hz[lf_mask])
+[?2004l[?2004h>     hf_power = np.trapz(psd[hf_mask], freqs_hz[hf_mask])
+[?2004l[?2004h>     print(f"{name}: LF={lf_power:.4f}, HF={hf_power:.4f}, ratio={lf_power/hf_power:.4f}")
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@b5a5fba26081:/# python3 test_t_definition.py
+[?2004lT = sum(rr): LF=532.3126, HF=1337.3013, ratio=0.3980
+T = t[-1] - t[0]: LF=530.5339, HF=1332.8327, ratio=0.3980
+[?2004hroot@b5a5fba26081:/# cat << 'EOF' > /output_generator.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> import json
+[?2004l[?2004h> import os
+[?2004l[?2004h> 
+[?2004l[?2004h> # Load RR intervals
+[?2004l[?2004h> df = pd.read_csv('/data/rr_intervals.csv')
+[?2004l[?2004h> rr = df['rr_ms'].values
+[?2004l[?2004h> N = len(rr)
+[?2004l[?2004h> 
+[?2004l[?2004h> # 1. Time-domain metrics
+[?2004l[?2004h> sdnn = np.std(rr, ddof=1)
+[?2004l[?2004h> diffs = np.diff(rr)
+[?2004l[?2004h> rmssd = np.sqrt(np.mean(diffs ** 2))
+[?2004l[?2004h> pnn50 = np.sum(np.abs(diffs) > 50) / len(diffs) * 100
+[?2004l[?2004h> mean_hr = 60000 / np.mean(rr)
+[?2004l[?2004h> 
+[?2004l[?2004h> # 2. Frequency-domain metrics using Lomb-Scargle
+[?2004l[?2004h> # Cumulative time in seconds
+[?2004l[?2004h> t = np.cumsum(rr) / 1000.0
+[?2004l[?2004h> T = np.sum(rr) / 1000.0  # Total duration in seconds
+[?2004l[?2004h> 
+[?2004l[?2004h> # Define frequency resolution
+[?2004l[?2004h> df_freq = 0.0001
+[?2004l[?2004h> freqs_hz = np.arange(0.01, 1.0, df_freq)
+[?2004l[?2004h> freqs_rad = 2 * np.pi * freqs_hz
+[?2004l[?2004h> 
+[?2004l[?2004h> # Precenter RR intervals
+[?2004l[?2004h> y = rr - np.mean(rr)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Lomb-Scargle periodogram
+[?2004l[?2004h> pgram = signal.lombscargle(t, y, freqs_rad, precenter=False)
+[?2004l[?2004h> 
+[?2004l[?2004h> # One-sided PSD scaling
+[?2004l[?2004h> psd = (2 * T / N) * pgram
+[?2004l[?2004h> 
+[?2004l[?2004h> # Frequency bands
+[?2004l[?2004h> lf_mask = (freqs_hz >= 0.04) & (freqs_hz <= 0.15)
+[?2004l[?2004h> hf_mask = (freqs_hz > 0.15) & (freqs_hz <= 0.40)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Integration using trapezoidal rule
+[?2004l[?2004h> lf_power = np.trapz(psd[lf_mask], freqs_hz[lf_mask])
+[?2004l[?2004h> hf_power = np.trapz(psd[hf_mask], freqs_hz[hf_mask])
+[?2004l[?2004h> lf_hf_ratio = lf_power / hf_power
+[?2004l[?2004h> 
+[?2004l[?2004h> # Construct output dictionary
+[?2004l[?2004h> metrics = {
+[?2004l[?2004h>     "sdnn_ms": float(sdnn),
+[?2004l[?2004h>     "rmssd_ms": float(rmssd),
+[?2004l[?2004h>     "pnn50_percent": float(pnn50),
+[?2004l[?2004h>     "mean_hr_bpm": float(mean_hr),
+[?2004l[?2004h>     "lf_power": float(lf_power),
+[?2004l[?2004h>     "hf_power": float(hf_power),
+[?2004l[?2004h>     "lf_hf_ratio": float(lf_hf_ratio)
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> # Print metrics to check
+[?2004l[?2004h> print(json.dumps(metrics, indent=2))
+[?2004l[?2004h> 
+[?2004l[?2004h> # Write to output
+[?2004l[?2004h> os.makedirs('/output', exist_ok=True)
+[?2004l[?2004h> with open('/output/hrv_metrics.json', 'w') as f:
+[?2004l[?2004h>     json.dump(metrics, f, indent=2)
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@b5a5fba26081:/# python3 /output_generator.py
+[?2004l{
+  "sdnn_ms": 51.88493538934629,
+  "rmssd_ms": 75.82206262851167,
+  "pnn50_percent": 25.75250836120401,
+  "mean_hr_bpm": 70.76089394783695,
+  "lf_power": 532.3126130344019,
+  "hf_power": 1337.3013133891686,
+  "lf_hf_ratio": 0.39804986931878783
+}
+[?2004hroot@b5a5fba26081:/# cat /output/hrv_metrics.json
+[?2004l{
+  "sdnn_ms": 51.88493538934629,
+  "rmssd_ms": 75.82206262851167,
+  "pnn50_percent": 25.75250836120401,
+  "mean_hr_bpm": 70.76089394783695,
+  "lf_power": 532.3126130344019,
+  "hf_power": 1337.3013133891686,
+  "lf_hf_ratio": 0.39804986931878783
+}[?2004hroot@b5a5fba26081:/# rm -f test_hrv.py test_lomb.py test_scaling.py test_noise_scaling.py test_relation.py test_real_data.py test_df_independence.py test_sinusoid_scaling.py test_translation.py test_t_construction.py test_t_definition.py /output_generator.py
+[?2004l[?2004hroot@b5a5fba26081:/# 

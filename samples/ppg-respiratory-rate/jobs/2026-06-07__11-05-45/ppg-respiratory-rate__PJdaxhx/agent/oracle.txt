@@ -1,0 +1,4 @@
+HR: 68.0 BPM | RR: 15.0 BPM | Confidence: 0.862
+Peak spectral: {'peak_interval_lf_power': 6.114e-05, 'peak_interval_hf_power': 0.00211616, 'peak_interval_lf_hf_ratio': 0.0289, 'n_peaks_detected': 340}
+Peak spectral: {'peak_interval_lf_power': 6.114e-05, 'peak_interval_hf_power': 0.00211616, 'peak_interval_lf_hf_ratio': 0.0289, 'n_peaks_detected': 340}
+Peak spectral: {'peak_interval_lf_power': 6.114e-05, 'peak_interval_hf_power': 0.00211616, 'peak_interval_lf_hf_ratio': 0.0289, 'n_peaks_detected': 340}

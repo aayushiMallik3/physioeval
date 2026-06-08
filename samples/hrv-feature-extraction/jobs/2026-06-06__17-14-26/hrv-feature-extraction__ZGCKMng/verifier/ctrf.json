@@ -1,0 +1,68 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 5,
+            "passed": 5,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1780781100.5325751,
+            "stop": 1780781101.1988022
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_output_file_exists",
+                "status": "passed",
+                "duration": 0.0004993759996523295,
+                "start": 1780781101.1895254,
+                "stop": 1780781101.1903405,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_output_is_valid_json",
+                "status": "passed",
+                "duration": 0.00042487499968046905,
+                "start": 1780781101.1905358,
+                "stop": 1780781101.1911995,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_all_required_keys_present",
+                "status": "passed",
+                "duration": 0.0004021240001748083,
+                "start": 1780781101.1913683,
+                "stop": 1780781101.19197,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_all_values_are_numbers",
+                "status": "passed",
+                "duration": 0.0003948750002109591,
+                "start": 1780781101.1921804,
+                "stop": 1780781101.1927803,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_metric_within_tolerance",
+                "status": "passed",
+                "duration": 0.0004180840001026809,
+                "start": 1780781101.1929426,
+                "stop": 1780781101.1935647,
+                "retries": 6,
+                "file_path": "test_outputs.py",
+                "tags": [
+                    "parametrize::key::['sdnn_ms', 'rmssd_ms', 'pnn50_percent', 'mean_hr_bpm', 'lf_power', 'hf_power', 'lf_hf_ratio']"
+                ]
+            }
+        ]
+    }
+}

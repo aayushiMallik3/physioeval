@@ -1,0 +1,8 @@
+Wrote /output/hrv_metrics.json
+  sdnn_ms: 51.8849
+  rmssd_ms: 75.8221
+  pnn50_percent: 25.7525
+  mean_hr_bpm: 70.7609
+  lf_power: 313.8925
+  hf_power: 789.5072
+  lf_hf_ratio: 0.3976

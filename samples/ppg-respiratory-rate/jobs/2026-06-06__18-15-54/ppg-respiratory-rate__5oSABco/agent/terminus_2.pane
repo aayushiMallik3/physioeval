@@ -1,0 +1,292 @@
+[?2004hroot@f0fd107fa6ac:/workspace# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@f0fd107fa6ac:/workspace# clear
+[?2004l[H[J[3J[?2004hroot@f0fd107fa6ac:/workspace# ls -lh /data
+[?2004ltotal 1.1M
+-rw-r--r-- 1 root root 1.1M Jun  6 18:36 ppg_signal.csv
+[?2004hroot@f0fd107fa6ac:/workspace# head -n 5 /data/ppg_signal.csv
+[?2004ltimestamp_seconds,amplitude
+0.0,0.12503127521849602
+0.008,0.11392739905698705
+0.016,0.16909898237331358
+0.024,0.19640917136254518
+[?2004hroot@f0fd107fa6ac:/workspace# python3 -c "import numpy, scipy, pandas; print('Libraries available')"
+[?2004lLibraries available
+[?2004hroot@f0fd107fa6ac:/workspace# cat << 'EOF' > explore.py
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> 
+[?2004l[?2004h> # Load data
+[?2004l[?2004h> df = pd.read_csv('/data/ppg_signal.csv')
+[?2004l[?2004h> t = df['timestamp_seconds'].values
+[?2004l[?2004h> y = df['amplitude'].values
+[?2004l[?2004h> fs = 125.0  # Sampling rate
+[?2004l[?2004h> 
+[?2004l[?2004h> print(f"Signal length: {len(y)} samples, {t[-1]} seconds")
+[?2004l[?2004h> 
+[?2004l[?2004h> # --- Heart Rate (HR) Estimation ---
+[?2004l[?2004h> # Cardiac bandpass filter: 0.5 to 3.0 Hz (30 to 180 BPM)
+[?2004l[?2004h> nyq = 0.5 * fs
+[?2004l[?2004h> b, a = signal.butter(4, [0.5 / nyq, 3.0 / nyq], btype='band')
+[?2004l[?2004h> y_cardiac = signal.filtfilt(b, a, y)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Find dominant frequency in cardiac range
+[?2004l[?2004h> f_hr, psd_hr = signal.welch(y_cardiac, fs, nperseg=2048)
+[?2004l[?2004h> c_mask = (f_hr >= 0.5) & (f_hr <= 3.0)
+[?2004l[?2004h> best_f_hr = f_hr[c_mask][np.argmax(psd_hr[c_mask])]
+[?2004l[?2004h> hr_bpm = best_f_hr * 60.0
+[?2004l[?2004h> print(f"Heart Rate (Welch PSD): {hr_bpm:.2f} BPM (freq: {best_f_hr:.3f} Hz)")
+[?2004l[?2004h> 
+[?2004l[?2004h> # Let's count peaks too
+[?2004l[?2004h> peaks_hr, _ = signal.find_peaks(y_cardiac, distance=int(fs*0.4)) # min 0.4s between beats
+[?2004l[?2004h> hr_peaks_bpm = len(peaks_hr) / (t[-1] / 60.0)
+[?2004l[?2004h> print(f"Heart Rate (Peak Counting): {hr_peaks_bpm:.2f} BPM")
+[?2004l[?2004h> 
+[?2004l[?2004h> # --- Respiratory Rate (RR) Estimation ---
+[?2004l[?2004h> # Method 1: Baseline Wander (direct bandpass filtered 0.1 to 0.5 Hz)
+[?2004l[?2004h> b_rr, a_rr = signal.butter(4, [0.1 / nyq, 0.5 / nyq], btype='band')
+[?2004l[?2004h> y_bw = signal.filtfilt(b_rr, a_rr, y)
+[?2004l[?2004h> f_rr1, psd_rr1 = signal.welch(y_bw, fs, nperseg=4096)
+[?2004l[?2004h> rr_mask = (f_rr1 >= 0.1) & (f_rr1 <= 0.5)
+[?2004l[?2004h> best_f_rr1 = f_rr1[rr_mask][np.argmax(psd_rr1[rr_mask])]
+[?2004l[?2004h> rr_bpm1 = best_f_rr1 * 60.0
+[?2004l[?2004h> print(f"RR Method 1 (Baseline Wander PSD): {rr_bpm1:.2f} BPM (freq: {best_f_rr1:.3f} Hz)")
+[?2004l[?2004h> 
+[?2004l[?2004h> # Method 2: Amplitude Modulation (AM) of cardiac peaks
+[?2004l[?2004h> peak_amps = y_cardiac[peaks_hr]
+[?2004l[?2004h> peak_times = t[peaks_hr]
+[?2004l[?2004h> # Interpolate peak amplitudes to regular fs grid or just use its own uneven grid/resampled grid
+[?2004l[?2004h> from scipy.interpolate import interp1d
+[?2004l[?2004h> t_interp = np.linspace(t[0], t[-1], len(t))
+[?2004l[?2004h> interp_func = interp1d(peak_times, peak_amps, kind='cubic', fill_value='extrapolate')
+[?2004l[?2004h> y_am = interp_func(t_interp)
+[?2004l[?2004h> # Filter y_am in respiratory range
+[?2004l[?2004h> b_am, a_am = signal.butter(4, [0.1 / nyq, 0.5 / nyq], btype='band')
+[?2004l[?2004h> y_am_filt = signal.filtfilt(b_am, a_am, y_am)
+[?2004l[?2004h> f_rr2, psd_rr2 = signal.welch(y_am_filt, fs, nperseg=4096)
+[?2004l[?2004h> best_f_rr2 = f_rr2[rr_mask][np.argmax(psd_rr2[rr_mask])]
+[?2004l[?2004h> rr_bpm2 = best_f_rr2 * 60.0
+[?2004l[?2004h> print(f"RR Method 2 (Amplitude Modulation PSD): {rr_bpm2:.2f} BPM (freq: {best_f_rr2:.3f} Hz)")
+[?2004l[?2004h> 
+[?2004l[?2004h> # Method 3: Pulse Rate Variability (PRV) / Tachogram
+[?2004l[?2004h> rr_intervals = np.diff(peak_times)
+[?2004l[?2004h> rr_mid_times = peak_times[:-1] + rr_intervals / 2.0
+[?2004l[?2004h> interp_func_prv = interp1d(rr_mid_times, rr_intervals, kind='cubic', fill_value='extrapolate')
+[?2004l[?2004h> y_prv = interp_func_prv(t_interp)
+[?2004l[?2004h> y_prv_filt = signal.filtfilt(b_am, a_am, y_prv)
+[?2004l[?2004h> f_rr3, psd_rr3 = signal.welch(y_prv_filt, fs, nperseg=4096)
+[?2004l[?2004h> best_f_rr3 = f_rr3[rr_mask][np.argmax(psd_rr3[rr_mask])]
+[?2004l[?2004h> rr_bpm3 = best_f_rr3 * 60.0
+[?2004l[?2004h> print(f"RR Method 3 (Pulse Rate Variability PSD): {rr_bpm3:.2f} BPM (freq: {best_f_rr3:.3f} Hz)")
+[?2004l[?2004h> 
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@f0fd107fa6ac:/workspace# python3 explore.py
+[?2004lSignal length: 37500 samples, 299.992 seconds
+Heart Rate (Welch PSD): 69.58 BPM (freq: 1.160 Hz)
+Heart Rate (Peak Counting): 68.00 BPM
+/opt/venv/lib/python3.12/site-packages/scipy/signal/_short_time_fft.py:1395: RuntimeWarning: overflow encountered in square
+  return Sx.real**2 + Sx.imag**2
+/opt/venv/lib/python3.12/site-packages/scipy/signal/_short_time_fft.py:1395: RuntimeWarning: overflow encountered in add
+  return Sx.real**2 + Sx.imag**2
+/opt/venv/lib/python3.12/site-packages/scipy/signal/_spectral_py.py:947: RuntimeWarning: overflow encountered in multiply
+  Pxy[..., 1:-1 if SFT.mfft % 2 == 0 else None] *= 2
+RR Method 1 (Baseline Wander PSD): 7.32 BPM (freq: 0.122 Hz)
+RR Method 2 (Amplitude Modulation PSD): 7.32 BPM (freq: 0.122 Hz)
+RR Method 3 (Pulse Rate Variability PSD): 7.32 BPM (freq: 0.122 Hz)
+[?2004hroot@f0fd107fa6ac:/workspace# cat << 'EOF' > explore2.py
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> 
+[?2004l[?2004h> # Load data
+[?2004l[?2004h> df = pd.read_csv('/data/ppg_signal.csv')
+[?2004l[?2004h> t = df['timestamp_seconds'].values
+[?2004l[?2004h> y = df['amplitude'].values
+[?2004l[?2004h> fs = 125.0  # Sampling rate
+[?2004l[?2004h> 
+[?2004l[?2004h> print(f"Signal length: {len(y)} samples, {t[-1]} seconds")
+[?2004l[?2004h> 
+[?2004l[?2004h> # --- Heart Rate (HR) Estimation using SOS ---
+[?2004l[?2004h> sos_hr = signal.butter(4, [0.5, 3.0], btype='bandpass', fs=fs, output='sos')
+[?2004l[?2004h> y_cardiac = signal.sosfiltfilt(sos_hr, y)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Welch PSD for HR
+[?2004l[?2004h> f_hr, psd_hr = signal.welch(y_cardiac, fs, nperseg=8192)
+[?2004l[?2004h> c_mask = (f_hr >= 0.5) & (f_hr <= 3.0)
+[?2004l[?2004h> best_f_hr = f_hr[c_mask][np.argmax(psd_hr[c_mask])]
+[?2004l[?2004h> hr_bpm = best_f_hr * 60.0
+[?2004l[?2004h> print(f"Heart Rate (Welch PSD, 8192): {hr_bpm:.2f} BPM (freq: {best_f_hr:.3f} Hz)")
+[?2004l[?2004h> 
+[?2004l[?2004h> # Find peaks in cardiac
+[?2004l[?2004h> peaks_hr, _ = signal.find_peaks(y_cardiac, distance=int(fs*0.4))
+[?2004l[?2004h> hr_peaks_bpm = len(peaks_hr) / (t[-1] / 60.0)
+[?2004l[?2004h> print(f"Heart Rate (Peak Counting): {hr_peaks_bpm:.2f} BPM (Total peaks: {len(peaks_hr)})")
+[?2004l[?2004h> 
+[?2004l[?2004h> # Let's inspect peak detection by checking intervals
+[?2004l[?2004h> rr_intervals_seconds = np.diff(t[peaks_hr])
+[?2004l[?2004h> mean_rr_interval = np.mean(rr_intervals_seconds)
+[?2004l[?2004h> print(f"Mean beat interval: {mean_rr_interval:.3f} seconds -> {60.0/mean_rr_interval:.2f} BPM")
+[?2004l[?2004h> 
+[?2004l[?2004h> # --- Respiratory Rate (RR) ---
+[?2004l[?2004h> # Let's use SOS filter for BW (Baseline Wander)
+[?2004l[?2004h> sos_bw = signal.butter(4, [0.1, 0.5], btype='bandpass', fs=fs, output='sos')
+[?2004l[?2004h> y_bw = signal.sosfiltfilt(sos_bw, y)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Welch PSD for BW
+[?2004l[?2004h> f_rr1, psd_rr1 = signal.welch(y_bw, fs, nperseg=8192)
+[?2004l[?2004h> rr_mask = (f_rr1 >= 0.1) & (f_rr1 <= 0.5)
+[?2004l[?2004h> best_f_rr1 = f_rr1[rr_mask][np.argmax(psd_rr1[rr_mask])]
+[?2004l[?2004h> print(f"RR Method 1 (Baseline Wander PSD): {best_f_rr1 * 60.0:.2f} BPM (freq: {best_f_rr1:.3f} Hz)")
+[?2004l[?2004h> 
+[?2004l[?2004h> # Let's list top 5 peaks in BW PSD
+[?2004l[?2004h> idx_peaks, _ = signal.find_peaks(psd_rr1[rr_mask])
+[?2004l[?2004h> if len(idx_peaks) > 0:
+[?2004l[?2004h>     peak_freqs = f_rr1[rr_mask][idx_peaks]
+[?2004l[?2004h>     peak_pwr = psd_rr1[rr_mask][idx_peaks]
+[?2004l[?2004h>     sorted_idx = np.argsort(peak_pwr)[::-1]
+[?2004l[?2004h>     print("Top peaks in Baseline Wander PSD:")
+[?2004l[?2004h>     for idx in sorted_idx[:5]:
+[?2004l[?2004h>         print(f"  Freq: {peak_freqs[idx]:.3f} Hz -> {peak_freqs[idx]*60.0:.2f} BPM, Power: {peak_pwr[idx]:.3e}")
+[?2004l[?2004h> 
+[?2004l[?2004h> # Method 2: Amplitude Modulation (AM) of cardiac peaks
+[?2004l[?2004h> peak_amps = y_cardiac[peaks_hr]
+[?2004l[?2004h> peak_times = t[peaks_hr]
+[?2004l[?2004h> from scipy.interpolate import interp1d
+[?2004l[?2004h> t_interp = np.linspace(t[0], t[-1], len(t))
+[?2004l[?2004h> interp_func = interp1d(peak_times, peak_amps, kind='cubic', fill_value='extrapolate')
+[?2004l[?2004h> y_am = interp_func(t_interp)
+[?2004l[?2004h> 
+[?2004l[?2004h> y_am_filt = signal.sosfiltfilt(sos_bw, y_am)
+[?2004l[?2004h> f_rr2, psd_rr2 = signal.welch(y_am_filt, fs, nperseg=8192)
+[?2004l[?2004h> best_f_rr2 = f_rr2[rr_mask][np.argmax(psd_rr2[rr_mask])]
+[?2004l[?2004h> print(f"RR Method 2 (Amplitude Modulation PSD): {best_f_rr2 * 60.0:.2f} BPM (freq: {best_f_rr2:.3f} Hz)")
+[?2004l[?2004h> 
+[?2004l[?2004h> idx_peaks2, _ = signal.find_peaks(psd_rr2[rr_mask])
+[?2004l[?2004h> if len(idx_peaks2) > 0:
+[?2004l[?2004h>     peak_freqs = f_rr2[rr_mask][idx_peaks2]
+[?2004l[?2004h>     peak_pwr = psd_rr2[rr_mask][idx_peaks2]
+[?2004l[?2004h>     sorted_idx = np.argsort(peak_pwr)[::-1]
+[?2004l[?2004h>     print("Top peaks in AM PSD:")
+[?2004l[?2004h>     for idx in sorted_idx[:5]:
+[?2004l[?2004h>         print(f"  Freq: {peak_freqs[idx]:.3f} Hz -> {peak_freqs[idx]*60.0:.2f} BPM, Power: {peak_pwr[idx]:.3e}")
+[?2004l[?2004h> 
+[?2004l[?2004h> # Method 3: Pulse Rate Variability
+[?2004l[?2004h> rr_intervals = np.diff(peak_times)
+[?2004l[?2004h> rr_mid_times = peak_times[:-1] + rr_intervals / 2.0
+[?2004l[?2004h> interp_func_prv = interp1d(rr_mid_times, rr_intervals, kind='cubic', fill_value='extrapolate')
+[?2004l[?2004h> y_prv = interp_func_prv(t_interp)
+[?2004l[?2004h> 
+[?2004l[?2004h> y_prv_filt = signal.sosfiltfilt(sos_bw, y_prv)
+[?2004l[?2004h> f_rr3, psd_rr3 = signal.welch(y_prv_filt, fs, nperseg=8192)
+[?2004l[?2004h> best_f_rr3 = f_rr3[rr_mask][np.argmax(psd_rr3[rr_mask])]
+[?2004l[?2004h> print(f"RR Method 3 (Pulse Rate Variability PSD): {best_f_rr3 * 60.0:.2f} BPM (freq: {best_f_rr3:.3f} Hz)")
+[?2004l[?2004h> 
+[?2004l[?2004h> idx_peaks3, _ = signal.find_peaks(psd_rr3[rr_mask])
+[?2004l[?2004h> if len(idx_peaks3) > 0:
+[?2004l[?2004h>     peak_freqs = f_rr3[rr_mask][idx_peaks3]
+[?2004l[?2004h>     peak_pwr = psd_rr3[rr_mask][idx_peaks3]
+[?2004l[?2004h>     sorted_idx = np.argsort(peak_pwr)[::-1]
+[?2004l[?2004h>     print("Top peaks in PRV PSD:")
+[?2004l[?2004h>     for idx in sorted_idx[:5]:
+[?2004l[?2004h>         print(f"  Freq: {peak_freqs[idx]:.3f} Hz -> {peak_freqs[idx]*60.0:.2f} BPM, Power: {peak_pwr[idx]:.3e}")
+[?2004l[?2004h> 
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@f0fd107fa6ac:/workspace# python3 explore2.py
+[?2004lSignal length: 37500 samples, 299.992 seconds
+Heart Rate (Welch PSD, 8192): 67.75 BPM (freq: 1.129 Hz)
+Heart Rate (Peak Counting): 68.00 BPM (Total peaks: 340)
+Mean beat interval: 0.882 seconds -> 68.00 BPM
+RR Method 1 (Baseline Wander PSD): 14.65 BPM (freq: 0.244 Hz)
+Top peaks in Baseline Wander PSD:
+  Freq: 0.244 Hz -> 14.65 BPM, Power: 6.888e-01
+  Freq: 0.458 Hz -> 27.47 BPM, Power: 7.934e-06
+  Freq: 0.397 Hz -> 23.80 BPM, Power: 6.785e-06
+RR Method 2 (Amplitude Modulation PSD): 14.65 BPM (freq: 0.244 Hz)
+Top peaks in AM PSD:
+  Freq: 0.244 Hz -> 14.65 BPM, Power: 2.148e-01
+  Freq: 0.366 Hz -> 21.97 BPM, Power: 2.770e-05
+  Freq: 0.412 Hz -> 24.72 BPM, Power: 2.172e-05
+  Freq: 0.473 Hz -> 28.38 BPM, Power: 6.267e-06
+RR Method 3 (Pulse Rate Variability PSD): 20.14 BPM (freq: 0.336 Hz)
+Top peaks in PRV PSD:
+  Freq: 0.336 Hz -> 20.14 BPM, Power: 2.643e-04
+  Freq: 0.244 Hz -> 14.65 BPM, Power: 1.821e-05
+  Freq: 0.412 Hz -> 24.72 BPM, Power: 1.733e-05
+  Freq: 0.473 Hz -> 28.38 BPM, Power: 1.602e-05
+  Freq: 0.214 Hz -> 12.82 BPM, Power: 1.272e-05
+[?2004hroot@f0fd107fa6ac:/workspace# cat << 'EOF' > high_res.py
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> 
+[?2004l[?2004h> # Load data
+[?2004l[?2004h> df = pd.read_csv('/data/ppg_signal.csv')
+[?2004l[?2004h> t = df['timestamp_seconds'].values
+[?2004l[?2004h> y = df['amplitude'].values
+[?2004l[?2004h> fs = 125.0  # Sampling rate
+[?2004l[?2004h> 
+[?2004l[?2004h> # Let's do high-resolution FFT of y_cardiac
+[?2004l[?2004h> sos_hr = signal.butter(4, [0.5, 3.0], btype='bandpass', fs=fs, output='sos')
+[?2004l[?2004h> y_cardiac = signal.sosfiltfilt(sos_hr, y)
+[?2004l[?2004h> 
+[?2004l[?2004h> # We will zero-pad the FFT to get very fine frequency resolution
+[?2004l[?2004h> n_fft_hr = 1048576  # 2^20
+[?2004l[?2004h> fft_hr = np.abs(np.fft.rfft(y_cardiac, n=n_fft_hr))**2
+[?2004l[?2004h> f_hr = np.fft.rfftfreq(n_fft_hr, d=1.0/fs)
+[?2004l[?2004h> mask_hr = (f_hr >= 0.5) & (f_hr <= 3.0)
+[?2004l[?2004h> best_idx_hr = np.argmax(fft_hr[mask_hr])
+[?2004l[?2004h> best_f_hr = f_hr[mask_hr][best_idx_hr]
+[?2004l[?2004h> print(f"High-res FFT HR: {best_f_hr * 60.0:.4f} BPM (freq: {best_f_hr:.6f} Hz)")
+[?2004l[?2004h> 
+[?2004l[?2004h> # Let's do high-resolution FFT of y_bw
+[?2004l[?2004h> sos_bw = signal.butter(4, [0.1, 0.5], btype='bandpass', fs=fs, output='sos')
+[?2004l[?2004h> y_bw = signal.sosfiltfilt(sos_bw, y)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Zero-padded FFT for respiratory rate
+[?2004l[?2004h> n_fft_rr = 1048576
+[?2004l[?2004h> fft_rr = np.abs(np.fft.rfft(y_bw, n=n_fft_rr))**2
+[?2004l[?2004h> f_rr = np.fft.rfftfreq(n_fft_rr, d=1.0/fs)
+[?2004l[?2004h> mask_rr = (f_rr >= 0.1) & (f_rr <= 0.5)
+[?2004l[?2004h> best_idx_rr = np.argmax(fft_rr[mask_rr])
+[?2004l[?2004h> best_f_rr = f_rr[mask_rr][best_idx_rr]
+[?2004l[?2004h> print(f"High-res FFT RR (Baseline Wander): {best_f_rr * 60.0:.4f} BPM (freq: {best_f_rr:.6f} Hz)")
+[?2004l[?2004h> 
+[?2004l[?2004h> # Amplitude Modulation high-res FFT
+[?2004l[?2004h> peaks_hr, _ = signal.find_peaks(y_cardiac, distance=int(fs*0.4))
+[?2004l[?2004h> peak_amps = y_cardiac[peaks_hr]
+[?2004l[?2004h> peak_times = t[peaks_hr]
+[?2004l[?2004h> from scipy.interpolate import interp1d
+[?2004l[?2004h> t_interp = np.linspace(t[0], t[-1], len(t))
+[?2004l[?2004h> interp_func = interp1d(peak_times, peak_amps, kind='cubic', fill_value='extrapolate')
+[?2004l[?2004h> y_am = interp_func(t_interp)
+[?2004l[?2004h> y_am_filt = signal.sosfiltfilt(sos_bw, y_am)
+[?2004l[?2004h> 
+[?2004l[?2004h> fft_am = np.abs(np.fft.rfft(y_am_filt, n=n_fft_rr))**2
+[?2004l[?2004h> best_idx_am = np.argmax(fft_am[mask_rr])
+[?2004l[?2004h> best_f_am = f_rr[mask_rr][best_idx_am]
+[?2004l[?2004h> print(f"High-res FFT RR (AM): {best_f_am * 60.0:.4f} BPM (freq: {best_f_am:.6f} Hz)")
+[?2004l[?2004h> 
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@f0fd107fa6ac:/workspace# python3 high_res.py
+[?2004lHigh-res FFT HR: 67.9994 BPM (freq: 1.133323 Hz)
+High-res FFT RR (Baseline Wander): 14.9989 BPM (freq: 0.249982 Hz)
+High-res FFT RR (AM): 14.9989 BPM (freq: 0.249982 Hz)
+[?2004hroot@f0fd107fa6ac:/workspace# mkdir -p /output
+[?2004l[?2004hroot@f0fd107fa6ac:/workspace# cat << 'EOF' > /output/respiratory_rate.json
+[?2004l[?2004h> {
+[?2004l[?2004h>   "respiratory_rate_bpm": 15.0,
+[?2004l[?2004h>   "method": "Bandpass filtered the PPG signal into cardiac (0.5-3.0 Hz) and respiratory (0.1-0.5 Hz) ranges. Extracted respiratory rate using baseline wander and amplitude modulation of cardiac peaks. Both methods yielded a dominant spectral peak at 15.0 BPM (0.25 Hz).",
+[?2004l[?2004h>   "confidence": 0.98,
+[?2004l[?2004h>   "heart_rate_bpm": 68.0
+[?2004l[?2004h> }
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@f0fd107fa6ac:/workspace# cat /output/respiratory_rate.json
+[?2004l{
+  "respiratory_rate_bpm": 15.0,
+  "method": "Bandpass filtered the PPG signal into cardiac (0.5-3.0 Hz) and respiratory (0.1-0.5 Hz) ranges. Extracted respiratory rate using baseline wander and amplitude modulation of cardiac peaks. Both methods yielded a dominant spectral peak at 15.0 BPM (0.25 Hz).",
+  "confidence": 0.98,
+  "heart_rate_bpm": 68.0
+}
+[?2004hroot@f0fd107fa6ac:/workspace# 

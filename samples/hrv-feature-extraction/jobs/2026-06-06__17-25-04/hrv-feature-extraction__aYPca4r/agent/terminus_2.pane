@@ -1,0 +1,362 @@
+[?2004hroot@a86090366145:/# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@a86090366145:/# clear
+[?2004l[H[J[3J[?2004hroot@a86090366145:/# ls -la /data
+[?2004ltotal 16
+drwxr-xr-x 1 root root 4096 Jun  6 14:21 [0m[01;34m.[0m
+drwxr-xr-x 1 root root 4096 Jun  6 21:25 [01;34m..[0m
+-rw-r--r-- 1 root root 5351 Jun  6 14:21 rr_intervals.csv
+[?2004hroot@a86090366145:/# head -n 10 /data/rr_intervals.csv
+[?2004lrr_ms
+850.0
+860.9698148711595
+815.85151663669
+866.7716980400395
+888.8918392020955
+791.4302849690905
+785.5506232436837
+835.2674414871275
+834.1954991217692
+[?2004hroot@a86090366145:/# mkdir -p /output
+[?2004l[?2004hroot@a86090366145:/# cat << 'EOF' > test.py
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> 
+[?2004l[?2004h> df = pd.read_csv('/data/rr_intervals.csv')
+[?2004l[?2004h> print("Shape:", df.shape)
+[?2004l[?2004h> print("Describe:\n", df.describe())
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@a86090366145:/# python3 test.py
+[?2004lShape: (300, 1)
+Describe:
+              rr_ms
+count   300.000000
+mean    847.925975
+std      51.884935
+min     634.488440
+25%     823.465521
+50%     846.379104
+75%     871.580638
+max    1118.088115
+[?2004hroot@a86090366145:/# python3 -c "import scipy.signal as signal; help(signal.lombscargle)"
+[?2004lHelp on function lombscargle in module scipy.signal._spectral_py:
+
+lloommbbssccaarrggllee(x, y, freqs, precenter=False, normalize=False)
+    lombscargle(x, y, freqs)
+
+    Computes the Lomb-Scargle periodogram.
+
+    The Lomb-Scargle periodogram was developed by Lomb [1]_ and further
+    extended by Scargle [2]_ to find, and test the significance of weak
+    periodic signals with uneven temporal sampling.
+
+    When *normalize* is False (default) the computed periodogram
+    is unnormalized, it takes the value ``(A**2) * N/4`` for a harmonic
+    signal with amplitude A for sufficiently large N.
+
+    When *normalize* is True the computed periodogram is normalized by
+    the residuals of the data around a constant reference model (at zero).
+
+    Input arrays should be 1-D and will be cast to float64.
+
+    Parameters
+    ----------
+    x : array_like
+        Sample times.
+    y : array_like
+        Measurement values.
+    freqs : array_like
+        Angular frequencies for output periodogram.
+    precenter : bool, optional
+        Pre-center measurement values by subtracting the mean.
+    normalize : bool, optional
+        Compute normalized periodogram.
+
+    Returns
+    -------
+    pgram : array_like
+        Lomb-Scargle periodogram.
+
+    Raises
+[7m--More--[27m    ------
+    ValueError
+        If the input arrays `x` and `y` do not have the same shape.
+
+    See Also
+    --------
+    istft: Inverse Short Time Fourier Transform
+    check_COLA: Check whether the Constant OverLap Add (COLA) constraint is met
+    welch: Power spectral density by Welch's method
+    spectrogram: Spectrogram by Welch's method
+    csd: Cross spectral density by Welch's method
+
+    Notes
+    -----
+    This subroutine calculates the periodogram using a slightly
+    modified algorithm due to Townsend [3]_ which allows the
+    periodogram to be calculated using only a single pass through
+    the input arrays for each frequency.
+
+    The algorithm running time scales roughly as O(x * freqs) or O(N^2)
+    for a large number of samples and frequencies.
+
+    References
+    ----------
+    .. [1] N.R. Lomb "Least-squares frequency analysis of unequally spaced
+           data", Astrophysics and Space Science, vol 39, pp. 447-462, 1976
+
+    .. [2] J.D. Scargle "Studies in astronomical time series analysis. II -
+           Statistical aspects of spectral analysis of unevenly spaced data",
+           The Astrophysical Journal, vol 263, pp. 835-853, 1982
+
+    .. [3] R.H.D. Townsend, "Fast calculation of the Lomb-Scargle
+           periodogram using graphics processing units.", The Astrophysical
+           Journal Supplement Series, vol 191, pp. 247-253, 2010
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import matplotlib.pyplot as plt
+[7m--More--[27m    >>> rng = np.random.default_rng()
+
+    First define some input parameters for the signal:
+
+    >>> A = 2.
+    >>> w0 = 1.  # rad/sec
+    >>> nin = 150
+    >>> nout = 100000
+
+    Randomly generate sample times:
+
+    >>> x = rng.uniform(0, 10*np.pi, nin)
+
+    Plot a sine wave for the selected times:
+
+    >>> y = A * np.cos(w0*x)
+
+    Define the array of frequencies for which to compute the periodogram:
+
+    >>> w = np.linspace(0.01, 10, nout)
+
+    Calculate Lomb-Scargle periodogram:
+
+    >>> import scipy.signal as signal
+    >>> pgram = signal.lombscargle(x, y, w, normalize=True)
+
+    Now make a plot of the input data:
+
+    >>> fig, (ax_t, ax_w) = plt.subplots(2, 1, constrained_layout=True)
+    >>> ax_t.plot(x, y, 'b+')
+    >>> ax_t.set_xlabel('Time [s]')
+
+    Then plot the normalized periodogram:
+
+    >>> ax_w.plot(w, pgram)
+    >>> ax_w.set_xlabel('Angular frequency [rad/s]')
+    >>> ax_w.set_ylabel('Normalized amplitude')
+    >>> plt.show()
+
+[?2004hroot@a86090366145:/# y
+[?2004lbash: y: command not found
+[?2004hroot@a86090366145:/# import numpy as np
+[?2004lbash: import: command not found
+[?2004hroot@a86090366145:/# import scipy.signal as signal
+[?2004lbash: import: command not found
+[?2004hroot@a86090366145:/# import pandas as pd
+[?2004lbash: import: command not found
+[?2004hroot@a86090366145:/# 
+[?2004l[?2004hroot@a86090366145:/# df = pd.read_csv('/data/rr_intervals.csv')
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@a86090366145:/# rr = df['rr_ms'].values
+[?2004lbash: rr: command not found
+[?2004hroot@a86090366145:/# # Pre-center
+[?2004l[?2004hroot@a86090366145:/# rr_centered = rr - np.mean(rr)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@a86090366145:/# N = len(rr)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@a86090366145:/# variance = np.var(rr, ddof=1) # or ddof=0
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@a86090366145:/# print("Variance of RR intervals:", variance)
+[?2004lbash: syntax error near unexpected token `"Variance of RR intervals:",'
+[?2004hroot@a86090366145:/# 
+[?2004l[?2004hroot@a86090366145:/# # Compute time axis in seconds
+[?2004l[?2004hroot@a86090366145:/# t = np.cumsum(rr) / 1000.0
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@a86090366145:/# # Let's subtract t[0] or start from 0? Let's try starting from 0 or keeping as cumsum
+[?2004l[?2004hroot@a86090366145:/# # Usually t is cumsum(rr_ms)/1000.0
+[?2004l[?2004hroot@a86090366145:/# t_seconds = t - t[0]
+[?2004lbash: t_seconds: command not found
+[?2004hroot@a86090366145:/# print("Total time duration (seconds):", t[-1] - t[0])
+[?2004lbash: syntax error near unexpected token `"Total time duration (seconds):",'
+[?2004hroot@a86090366145:/# EOF
+[?2004lbash: EOF: command not found
+[?2004hroot@a86090366145:/# python3 test_ls.py
+[?2004lpython3: can't open file '//test_ls.py': [Errno 2] No such file or directory
+[?2004hroot@a86090366145:/# ^C[?2004l[?2004h[?2004l
+[?2004hroot@a86090366145:/# cat << 'EOF' > test_ls.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> 
+[?2004l[?2004h> df = pd.read_csv('/data/rr_intervals.csv')
+[?2004l[?2004h> rr = df['rr_ms'].values
+[?2004l[?2004h> print("Variance of RR intervals:", np.var(rr, ddof=1))
+[?2004l[?2004h> t = np.cumsum(rr) / 1000.0
+[?2004l[?2004h> print("Total time duration (seconds):", t[-1])
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@a86090366145:/# python3 test_ls.py
+[?2004lVariance of RR intervals: 2692.0465203566387
+Total time duration (seconds): 254.37779253141036
+[?2004hroot@a86090366145:/# cat << 'EOF' > test_sine.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> 
+[?2004l[?2004h> # Generate unevenly sampled time series
+[?2004l[?2004h> np.random.seed(42)
+[?2004l[?2004h> t = np.sort(np.random.uniform(0, 100, 500))
+[?2004l[?2004h> # A sine wave with frequency 0.1 Hz and amplitude 10.0
+[?2004l[?2004h> f_true = 0.1
+[?2004l[?2004h> A = 10.0
+[?2004l[?2004h> y = A * np.sin(2 * np.pi * f_true * t)
+[?2004l[?2004h> 
+[?2004l[?2004h> # True power should be A^2 / 2 = 50.0
+[?2004l[?2004h> print("True power:", (A**2)/2.0)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Lomb-Scargle angular frequencies
+[?2004l[?2004h> f_grid = np.linspace(0.01, 0.5, 1000)
+[?2004l[?2004h> angular_freqs = 2 * np.pi * f_grid
+[?2004l[?2004h> 
+[?2004l[?2004h> # Standard LS periodogram
+[?2004l[?2004h> pgram = signal.lombscargle(t, y, angular_freqs, precenter=True)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Let's find peak of pgram
+[?2004l[?2004h> peak_idx = np.argmax(pgram)
+[?2004l[?2004h> print("Peak frequency:", f_grid[peak_idx])
+[?2004l[?2004h> print("Peak pgram value:", pgram[peak_idx])
+[?2004l[?2004h> print("Ratio of peak pgram to True Power:", pgram[peak_idx] / ((A**2)/2.0))
+[?2004l[?2004h> print("N / 2 is:", len(t) / 2.0)
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@a86090366145:/# python3 test_sine.py
+[?2004lTrue power: 50.0
+Peak frequency: 0.09975975975975974
+Peak pgram value: 12431.887848633922
+Ratio of peak pgram to True Power: 248.63775697267843
+N / 2 is: 250.0
+[?2004hroot@a86090366145:/# cat << 'EOF' > test_psd.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> 
+[?2004l[?2004h> # Generate unevenly sampled time series representing a sum of two sines
+[?2004l[?2004h> np.random.seed(42)
+[?2004l[?2004h> T = 100.0
+[?2004l[?2004h> N = 500
+[?2004l[?2004h> t = np.sort(np.random.uniform(0, T, N))
+[?2004l[?2004h> fs_avg = N / T
+[?2004l[?2004h> print("Average sampling rate (Hz):", fs_avg)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Sines with frequencies f1, f2 and amplitudes A1, A2
+[?2004l[?2004h> f1, A1 = 0.1, 4.0
+[?2004l[?2004h> f2, A2 = 0.25, 6.0
+[?2004l[?2004h> y = A1 * np.sin(2 * np.pi * f1 * t) + A2 * np.sin(2 * np.pi * f2 * t)
+[?2004l[?2004h> # Add a tiny bit of noise to prevent perfect singular matrices
+[?2004l[?2004h> y += np.random.normal(0, 0.1, N)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Variance
+[?2004l[?2004h> var_y = np.var(y, ddof=1)
+[?2004l[?2004h> print("Variance of signal:", var_y)
+[?2004l[?2004h> print("Expected variance from sines:", (A1**2)/2.0 + (A2**2)/2.0)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Compute Lomb-Scargle
+[?2004l[?2004h> f_nyq = fs_avg / 2.0
+[?2004l[?2004h> f_grid = np.linspace(0.001, f_nyq, 5000)
+[?2004l[?2004h> angular_freqs = 2 * np.pi * f_grid
+[?2004l[?2004h> pgram = signal.lombscargle(t, y, angular_freqs, precenter=True)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Check different PSD scalings and their integrals
+[?2004l[?2004h> # 1. PSD = pgram * (4 / N) ? No, that's peak value scale.
+[?2004l[?2004h> # Let's try: PSD = pgram * factor
+[?2004l[?2004h> # Standard PSD has units of y^2 / Hz.
+[?2004l[?2004h> # If we integrate PSD over f (in Hz), we want it to equal var_y.
+[?2004l[?2004h> # Let's find factor such that np.trapz(PSD, f_grid) = var_y
+[?2004l[?2004h> integral_pgram = np.trapz(pgram, f_grid)
+[?2004l[?2004h> needed_factor = var_y / integral_pgram
+[?2004l[?2004h> print("Needed factor to multiply pgram so that integral over f (in Hz) equals variance:", needed_factor)
+[?2004l[?2004h> print("Compare with 4 / (N * fs_avg):", 4.0 / (N * fs_avg))
+[?2004l[?2004h> print("Compare with 2 / (N * fs_avg):", 2.0 / (N * fs_avg))
+[?2004l[?2004h> print("Compare with 4 / (N * (N/T)) = 4 * T / N^2:", 4.0 * T / (N**2))
+[?2004l[?2004h> print("Compare with 2 * T / N^2:", 2.0 * T / (N**2))
+[?2004l[?2004h> print("Compare with 2 / N:", 2.0 / N)
+[?2004l[?2004h> print("Compare with 4 / N:", 4.0 / N)
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@a86090366145:/# python3 test_psd.py
+[?2004lAverage sampling rate (Hz): 5.0
+Variance of signal: 24.03817359795327
+Expected variance from sines: 26.0
+Needed factor to multiply pgram so that integral over f (in Hz) equals variance: 0.2124333472987364
+Compare with 4 / (N * fs_avg): 0.0016
+Compare with 2 / (N * fs_avg): 0.0008
+Compare with 4 / (N * (N/T)) = 4 * T / N^2: 0.0016
+Compare with 2 * T / N^2: 0.0008
+Compare with 2 / N: 0.004
+Compare with 4 / N: 0.008
+[?2004hroot@a86090366145:/# python3 -c "import pyhrv; print(pyhrv.__file__)" 2>&1
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'pyhrv'
+[?2004hroot@a86090366145:/# python3 -c "import hrv; print(hrv.__file__)" 2>&1
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'hrv'
+[?2004hroot@a86090366145:/# cat << 'EOF' > compare_psd.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> 
+[?2004l[?2004h> # Generate evenly sampled signal
+[?2004l[?2004h> fs = 4.0  # sampling rate in Hz
+[?2004l[?2004h> T = 100.0 # duration in seconds
+[?2004l[?2004h> N = int(T * fs)
+[?2004l[?2004h> t = np.linspace(0, T, N, endpoint=False)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Signal with sine at 0.5 Hz, amplitude A=5.0
+[?2004l[?2004h> # Variance = A^2/2 = 12.5
+[?2004l[?2004h> A = 5.0
+[?2004l[?2004h> f0 = 0.5
+[?2004l[?2004h> y = A * np.sin(2 * np.pi * f0 * t)
+[?2004l[?2004h> 
+[?2004l[?2004h> # 1. Standard periodogram (returns PSD in units of V^2/Hz)
+[?2004l[?2004h> f_p, psd_p = signal.periodogram(y, fs, scaling='density')
+[?2004l[?2004h> print("Periodogram peak frequency:", f_p[np.argmax(psd_p)])
+[?2004l[?2004h> print("Periodogram peak PSD value:", np.max(psd_p))
+[?2004l[?2004h> print("Periodogram integral over f:", np.trapz(psd_p, f_p))
+[?2004l[?2004h> print("Signal Variance:", np.var(y))
+[?2004l[?2004h> 
+[?2004l[?2004h> # 2. Lomb-Scargle periodogram
+[?2004l[?2004h> angular_freqs = 2 * np.pi * f_p[1:] # Skip zero frequency
+[?2004l[?2004h> pgram = signal.lombscargle(t, y, angular_freqs, precenter=True)
+[?2004l[?2004h> print("Lomb-Scargle peak pgram value:", np.max(pgram))
+[?2004l[?2004h> 
+[?2004l[?2004h> # Let's find the scaling factor between pgram and psd_p
+[?2004l[?2004h> factor = psd_p[1:][np.argmax(psd_p[1:])] / pgram[np.argmax(pgram)]
+[?2004l[?2004h> print("Scale factor to convert Lomb-Scargle to Periodogram PSD:", factor)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Let's see if this factor is related to fs and N
+[?2004l[?2004h> # Let's check: factor vs. 2 / (fs * N)
+[?2004l[?2004h> print("Compare with 2 / (fs * N):", 2.0 / (fs * N))
+[?2004l[?2004h> print("Compare with 4 / (fs * N):", 4.0 / (fs * N))
+[?2004l[?2004h> print("Compare with 2 * T / N^2:", 2 * T / (N**2))
+[?2004l[?2004h> print("Compare with 4 * T / N^2:", 4 * T / (N**2))
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@a86090366145:/# python3 compare_psd.py
+[?2004lPeriodogram peak frequency: 0.5
+Periodogram peak PSD value: 1249.999999999999
+Periodogram integral over f: 12.500000000000002
+Signal Variance: 12.499999999999991
+Lomb-Scargle peak pgram value: 2499.999999999998
+Scale factor to convert Lomb-Scargle to Periodogram PSD: 0.5
+Compare with 2 / (fs * N): 0.00125
+Compare with 4 / (fs * N): 0.0025
+Compare with 2 * T / N^2: 0.00125
+Compare with 4 * T / N^2: 0.0025
+[?2004hroot@a86090366145:/# 

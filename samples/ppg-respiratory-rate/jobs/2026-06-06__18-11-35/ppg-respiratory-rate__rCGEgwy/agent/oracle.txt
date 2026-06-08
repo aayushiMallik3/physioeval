@@ -1,0 +1,1 @@
+HR: 68.0 BPM | RR: 15.0 BPM | Confidence: 0.862

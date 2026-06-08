@@ -1,0 +1,125 @@
+{
+    "id": "376154c7-5c79-4de0-b131-16178972d8e8",
+    "task_name": "ecg-artifact-detection",
+    "trial_name": "ecg-artifact-detection__9vNrAep",
+    "trial_uri": "file:///Users/aayushimallik/Desktop/biomedical-ds-eval/samples/ecg-artifact-detection/jobs/2026-06-06__17-22-17/ecg-artifact-detection__9vNrAep",
+    "task_id": {
+        "path": "."
+    },
+    "source": null,
+    "task_checksum": "dd8b18298e1d14471488e3dae76c17ed49e37131a28370adb71537d82404a53b",
+    "config": {
+        "task": {
+            "path": ".",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "ecg-artifact-detection__9vNrAep",
+        "trials_dir": "jobs/2026-06-06__17-22-17",
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "terminus-2",
+            "import_path": null,
+            "model_name": "gemini/gemini-3.5-flash",
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "env": {},
+            "mcp_servers": []
+        },
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "env": {},
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "env": {},
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "job_id": "1e817760-a676-430b-9cf2-b684b8b78ecf"
+    },
+    "agent_info": {
+        "name": "terminus-2",
+        "version": "2.0.0",
+        "model_info": {
+            "name": "gemini-3.5-flash",
+            "provider": "gemini"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 65109,
+        "n_cache_tokens": 8112,
+        "n_output_tokens": 6439,
+        "cost_usd": 0.1446633,
+        "rollout_details": [],
+        "metadata": {
+            "n_episodes": 9,
+            "api_request_times_msec": [
+                2322.7808475494385,
+                3894.789218902588,
+                3665.757179260254,
+                2729.732036590576,
+                3554.6932220458984,
+                8423.222064971924,
+                6680.782079696655,
+                1708.9190483093262,
+                1388.1700038909912
+            ],
+            "summarization_count": 0
+        }
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0
+        }
+    },
+    "exception_info": null,
+    "started_at": "2026-06-06T21:22:20.227477Z",
+    "finished_at": "2026-06-06T21:23:22.101106Z",
+    "environment_setup": {
+        "started_at": "2026-06-06T21:22:20.595305Z",
+        "finished_at": "2026-06-06T21:22:23.402923Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-06-06T21:22:23.403181Z",
+        "finished_at": "2026-06-06T21:22:31.501228Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-06-06T21:22:31.501655Z",
+        "finished_at": "2026-06-06T21:23:17.584238Z"
+    },
+    "verifier": {
+        "started_at": "2026-06-06T21:23:17.886564Z",
+        "finished_at": "2026-06-06T21:23:20.233665Z"
+    },
+    "step_results": null
+}

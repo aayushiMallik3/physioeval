@@ -1,0 +1,39 @@
+{
+    "id": "0829cba3-d699-4dfd-a244-393cc55bf2af",
+    "started_at": "2026-06-07T11:57:42.565770",
+    "updated_at": "2026-06-07T12:02:20.645376",
+    "finished_at": "2026-06-07T12:02:20.645376",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "terminus-2__gemini-3.5-flash__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "glucose-anomaly-detection__czgpcKL"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 1255864,
+        "n_cache_tokens": 980562,
+        "n_output_tokens": 30063,
+        "cost_usd": 0.8306043000000001
+    }
+}

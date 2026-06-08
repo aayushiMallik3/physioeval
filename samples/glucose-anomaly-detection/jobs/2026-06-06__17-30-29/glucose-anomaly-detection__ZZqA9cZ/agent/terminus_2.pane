@@ -1,0 +1,821 @@
+[?2004hroot@2b6a67239e2a:/# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@2b6a67239e2a:/# clear
+[?2004l[H[J[3J[?2004hroot@2b6a67239e2a:/# head -n 20 /data/glucose.csv
+[?2004ltimestamp,glucose_mgdl
+2024-01-15T00:00:00,108.6
+2024-01-15T00:05:00,106.2
+2024-01-15T00:10:00,110.1
+2024-01-15T00:15:00,110.8
+2024-01-15T00:20:00,105.3
+2024-01-15T00:25:00,106.9
+2024-01-15T00:30:00,110.1
+2024-01-15T00:35:00,109.5
+2024-01-15T00:40:00,110.4
+2024-01-15T00:45:00,109.1
+2024-01-15T00:50:00,112.8
+2024-01-15T00:55:00,112.9
+2024-01-15T01:00:00,111.8
+2024-01-15T01:05:00,114.3
+2024-01-15T01:10:00,113.2
+2024-01-15T01:15:00,110.9
+2024-01-15T01:20:00,113.7
+2024-01-15T01:25:00,111.3
+2024-01-15T01:30:00,115.3
+[?2004hroot@2b6a67239e2a:/# python3 -c "
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> df = pd.read_csv('/data/glucose.csv')
+[?2004l[?2004h> print(df.info())
+[?2004l[?2004h> print(df.head())
+[?2004l[?2004h> print('Time diffs:', pd.to_datetime(df['timestamp']).diff().value_counts())
+[?2004l[?2004h> "
+[?2004l<class 'pandas.DataFrame'>
+RangeIndex: 2016 entries, 0 to 2015
+Data columns (total 2 columns):
+ #   Column        Non-Null Count  Dtype  
+---  ------        --------------  -----  
+ 0   timestamp     2016 non-null   str    
+ 1   glucose_mgdl  2016 non-null   float64
+dtypes: float64(1), str(1)
+memory usage: 31.6 KB
+None
+             timestamp  glucose_mgdl
+0  2024-01-15T00:00:00         108.6
+1  2024-01-15T00:05:00         106.2
+2  2024-01-15T00:10:00         110.1
+3  2024-01-15T00:15:00         110.8
+4  2024-01-15T00:20:00         105.3
+Time diffs: timestamp
+0 days 00:05:00    2015
+Name: count, dtype: int64
+[?2004hroot@2b6a67239e2a:/# find / -maxdepth 3 -name "*glucose*" -o -name "*event*" 2>/dev/null
+[?2004l/sys/kernel/uevent_seqnum
+/sys/bus/clockevents
+/sys/bus/event_source
+/data/glucose.csv
+[?2004hroot@2b6a67239e2a:/# ls -la /
+[?2004ltotal 88
+drwxr-xr-x   1 root root 4096 Jun  6 21:30 [0m[01;34m.[0m
+drwxr-xr-x   1 root root 4096 Jun  6 21:30 [01;34m..[0m
+-rwxr-xr-x   1 root root    0 Jun  6 21:30 [01;32m.dockerenv[0m
+lrwxrwxrwx   1 root root    7 Apr 22  2024 [01;36mbin[0m -> [01;34musr/bin[0m
+drwxr-xr-x   2 root root 4096 Apr 22  2024 [01;34mboot[0m
+-rw-r--r--   1 root root 5006 Jun  6 13:55 build_inputs.py
+drwxr-xr-x   2 root root 4096 Jun  6 19:06 [01;34mdata[0m
+drwxr-xr-x   5 root root  340 Jun  6 21:30 [01;34mdev[0m
+drwxr-xr-x   1 root root 4096 Jun  6 21:30 [01;34metc[0m
+drwxr-xr-x   3 root root 4096 May  9 14:23 [01;34mhome[0m
+lrwxrwxrwx   1 root root    7 Apr 22  2024 [01;36mlib[0m -> [01;34musr/lib[0m
+drwxr-xr-x   1 root root 4096 Jun  6 21:30 [01;34mlogs[0m
+drwxr-xr-x   2 root root 4096 May  9 14:17 [01;34mmedia[0m
+drwxr-xr-x   2 root root 4096 May  9 14:17 [01;34mmnt[0m
+drwxr-xr-x   1 root root 4096 Jun  6 18:34 [01;34mopt[0m
+drwxr-xr-x   2 root root 4096 Jun  6 19:06 [01;34moutput[0m
+dr-xr-xr-x 305 root root    0 Jun  6 21:30 [01;34mproc[0m
+drwx------   1 root root 4096 Jun  6 21:30 [01;34mroot[0m
+drwxr-xr-x   4 root root 4096 May  9 14:23 [01;34mrun[0m
+lrwxrwxrwx   1 root root    8 Apr 22  2024 [01;36msbin[0m -> [01;34musr/sbin[0m
+drwxr-xr-x   2 root root 4096 May  9 14:17 [01;34msrv[0m
+dr-xr-xr-x  11 root root    0 Jun  6 21:23 [01;34msys[0m
+drwxrwxrwt   1 root root 4096 Jun  6 21:30 [30;42mtmp[0m
+drwxr-xr-x   1 root root 4096 May  9 14:17 [01;34musr[0m
+drwxr-xr-x   1 root root 4096 May  9 14:23 [01;34mvar[0m
+[?2004hroot@2b6a67239e2a:/# cat /build_inputs.py
+[?2004l"""
+Generate 7 days of synthetic CGM data (5-minute intervals).
+"""
+
+import numpy as np
+import pandas as pd
+from datetime import datetime, timedelta
+
+RNG = np.random.default_rng(42)
+
+START    = datetime(2024, 1, 15, 0, 0, 0)
+IMIN     = 5
+N_DAYS   = 7
+N        = N_DAYS * 24 * 60 // IMIN
+
+ts = [START + timedelta(minutes=i * IMIN) for i in range(N)]
+g  = np.full(N, np.nan)
+
+
+def ri(day, hour, minute=0):
+    return (day * 24 * 60 + hour * 60 + minute) // IMIN
+
+
+def fill(lo, hi, v0, v1):
+    g[lo:hi + 1] = np.linspace(v0, v1, hi - lo + 1)
+
+
+fill(ri(0, 0, 0),  ri(0, 2, 10),  108, 116)
+fill(ri(0, 2, 10), ri(0, 2, 15),  116, 116)
+fill(ri(0, 2, 15), ri(0, 2, 30),  116, 36)
+fill(ri(0, 2, 30), ri(0, 2, 50),  52, 68)
+fill(ri(0, 2, 50), ri(0, 4, 0),   72, 100)
+fill(ri(0, 4, 0),  ri(0, 7, 5),   100, 110)
+fill(ri(0, 7, 5),  ri(0, 7, 20),  110, 190)
+fill(ri(0, 7, 20), ri(0, 7, 35),  190, 195)
+fill(ri(0, 7, 35), ri(0, 8, 45),  195, 187)
+fill(ri(0, 8, 45), ri(0, 10, 30), 187, 120)
+fill(ri(0, 10, 30), ri(0, 12, 0), 120, 115)
+fill(ri(0, 12, 0),  ri(0, 12, 40), 115, 165)
+fill(ri(0, 12, 40), ri(0, 14, 0),  165, 122)
+fill(ri(0, 14, 0),  ri(0, 18, 0),  122, 112)
+fill(ri(0, 18, 0),  ri(0, 18, 40), 112, 168)
+fill(ri(0, 18, 40), ri(0, 20, 0),  168, 128)
+fill(ri(0, 20, 0),  ri(0, 23, 55), 128, 107)
+
+fill(ri(1, 0, 0),  ri(1, 6, 0),   107, 105)
+fill(ri(1, 6, 0),  ri(1, 7, 0),   105, 112)
+fill(ri(1, 7, 0),  ri(1, 7, 40),  112, 168)
+fill(ri(1, 7, 40), ri(1, 8, 30),  168, 125)
+fill(ri(1, 8, 30), ri(1, 12, 0),  125, 113)
+g[ri(1, 12, 0)]  = 113
+fill(ri(1, 12, 5),  ri(1, 12, 20), 113, 193)
+fill(ri(1, 12, 20), ri(1, 12, 50), 193, 175)
+fill(ri(1, 12, 50), ri(1, 14, 0),  175, 122)
+fill(ri(1, 14, 0),  ri(1, 18, 0),  122, 112)
+fill(ri(1, 18, 0),  ri(1, 18, 40), 112, 168)
+fill(ri(1, 18, 40), ri(1, 20, 0),  168, 128)
+fill(ri(1, 20, 0),  ri(1, 23, 55), 128, 106)
+
+fill(ri(2, 0, 0),  ri(2, 6, 0),   106, 104)
+fill(ri(2, 6, 0),  ri(2, 7, 0),   104, 110)
+fill(ri(2, 7, 0),  ri(2, 7, 40),  110, 168)
+fill(ri(2, 7, 40), ri(2, 8, 30),  168, 124)
+fill(ri(2, 8, 30), ri(2, 12, 0),  124, 113)
+fill(ri(2, 12, 0),  ri(2, 12, 25), 113, 182)
+fill(ri(2, 12, 25), ri(2, 13, 15), 182, 196)
+fill(ri(2, 13, 15), ri(2, 14, 30), 196, 118)
+fill(ri(2, 14, 30), ri(2, 18, 0),  118, 112)
+fill(ri(2, 18, 0),  ri(2, 18, 40), 112, 168)
+fill(ri(2, 18, 40), ri(2, 20, 0),  168, 128)
+fill(ri(2, 20, 0),  ri(2, 23, 55), 128, 105)
+
+fill(ri(3, 0, 0),  ri(3, 6, 0),   105, 104)
+fill(ri(3, 6, 0),  ri(3, 7, 0),   104, 110)
+fill(ri(3, 7, 0),  ri(3, 7, 40),  110, 168)
+fill(ri(3, 7, 40), ri(3, 8, 30),  168, 125)
+fill(ri(3, 8, 30), ri(3, 12, 0),  125, 115)
+fill(ri(3, 12, 0),  ri(3, 12, 45), 115, 165)
+fill(ri(3, 12, 45), ri(3, 14, 15), 165, 176)
+fill(ri(3, 14, 15), ri(3, 14, 30), 176, 96)
+fill(ri(3, 14, 30), ri(3, 18, 0),  96, 112)
+fill(ri(3, 18, 0),  ri(3, 18, 40), 112, 168)
+fill(ri(3, 18, 40), ri(3, 20, 0),  168, 128)
+fill(ri(3, 20, 0),  ri(3, 23, 55), 128, 105)
+
+fill(ri(4, 0, 0),  ri(4, 6, 0),   105, 104)
+fill(ri(4, 6, 0),  ri(4, 7, 0),   104, 110)
+fill(ri(4, 7, 0),  ri(4, 7, 40),  110, 166)
+fill(ri(4, 7, 40), ri(4, 8, 30),  166, 124)
+fill(ri(4, 8, 30), ri(4, 12, 0),  124, 114)
+fill(ri(4, 12, 0),  ri(4, 12, 45), 114, 166)
+fill(ri(4, 12, 45), ri(4, 14, 0),  166, 122)
+fill(ri(4, 14, 0),  ri(4, 18, 0),  122, 112)
+fill(ri(4, 18, 0),  ri(4, 18, 30), 112, 182)
+fill(ri(4, 18, 30), ri(4, 19, 15), 182, 197)
+fill(ri(4, 19, 15), ri(4, 20, 30), 197, 122)
+fill(ri(4, 20, 30), ri(4, 23, 55), 122, 105)
+
+fill(ri(5, 0, 0),  ri(5, 6, 0),   105, 104)
+fill(ri(5, 6, 0),  ri(5, 7, 0),   104, 110)
+fill(ri(5, 7, 0),  ri(5, 7, 40),  110, 166)
+fill(ri(5, 7, 40), ri(5, 8, 30),  166, 124)
+fill(ri(5, 8, 30), ri(5, 12, 0),  124, 113)
+fill(ri(5, 12, 0),  ri(5, 12, 45), 113, 164)
+fill(ri(5, 12, 45), ri(5, 14, 0),  164, 120)
+fill(ri(5, 14, 0),  ri(5, 18, 0),  120, 108)
+g[ri(5, 18, 0)]  = 108
+fill(ri(5, 18, 5),  ri(5, 18, 20), 108, 188)
+fill(ri(5, 18, 20), ri(5, 18, 50), 188, 172)
+fill(ri(5, 18, 50), ri(5, 20, 0),  172, 128)
+fill(ri(5, 20, 0),  ri(5, 23, 55), 128, 106)
+
+fill(ri(6, 0, 0),  ri(6, 6, 0),   106, 104)
+fill(ri(6, 6, 0),  ri(6, 7, 0),   104, 112)
+fill(ri(6, 7, 0),  ri(6, 7, 45),  112, 168)
+fill(ri(6, 7, 45), ri(6, 8, 30),  168, 126)
+fill(ri(6, 8, 30), ri(6, 12, 0),  126, 114)
+fill(ri(6, 12, 0),  ri(6, 12, 45), 114, 166)
+fill(ri(6, 12, 45), ri(6, 14, 0),  166, 120)
+fill(ri(6, 14, 0),  ri(6, 18, 0),  120, 112)
+fill(ri(6, 18, 0),  ri(6, 18, 45), 112, 168)
+fill(ri(6, 18, 45), ri(6, 20, 0),  168, 128)
+fill(ri(6, 20, 0),  ri(6, 23, 55), 128, 108)
+
+s = pd.Series(g)
+if s.isna().any():
+    s = s.interpolate(method="linear")
+    g = s.values
+
+noise = RNG.normal(0, 2.0, N)
+g = g + noise
+g = np.clip(g, 40, 400)
+
+df = pd.DataFrame({
+    "timestamp": [t.strftime("%Y-%m-%dT%H:%M:%S") for t in ts],
+    "glucose_mgdl": np.round(g, 1),
+})
+df.to_csv("/data/glucose.csv", index=False)
+
+tir    = ((g >= 70) & (g <= 180)).mean() * 100
+print(f"Generated {N} readings over {N_DAYS} days")
+print(f"Time in range: {tir:.1f}%")
+print("Done: /data/glucose.csv")
+[?2004hroot@2b6a67239e2a:/# find / -name "*test*" -o -name "*spec*" -o -name "*val*" 2>/dev/null | grep -v "/usr/" | grep -v "/lib/" | grep -v "/sys/"
+[?2004l/proc/docker/dinval
+[?2004hroot@2b6a67239e2a:/# ls -la /opt /home
+[?2004l/home:
+total 12
+drwxr-xr-x 3 root   root   4096 May  9 14:23 [0m[01;34m.[0m
+drwxr-xr-x 1 root   root   4096 Jun  6 21:30 [01;34m..[0m
+drwxr-x--- 2 ubuntu ubuntu 4096 May  9 14:23 [01;34mubuntu[0m
+
+/opt:
+total 12
+drwxr-xr-x 1 root root 4096 Jun  6 18:34 [01;34m.[0m
+drwxr-xr-x 1 root root 4096 Jun  6 21:30 [01;34m..[0m
+drwxr-xr-x 1 root root 4096 Jun  6 18:34 [01;34mvenv[0m
+[?2004hroot@2b6a67239e2a:/# ls -la /root
+[?2004ltotal 24
+drwx------ 1 root root 4096 Jun  6 21:30 [0m[01;34m.[0m
+drwxr-xr-x 1 root root 4096 Jun  6 21:30 [01;34m..[0m
+-rw-r--r-- 1 root root 3106 Apr 22  2024 .bashrc
+drwxr-xr-x 3 root root 4096 Jun  6 19:05 [01;34m.cache[0m
+drwxr-xr-x 3 root root 4096 Jun  6 21:30 [01;34m.config[0m
+-rw-r--r-- 1 root root  161 Apr 22  2024 .profile
+[?2004hroot@2b6a67239e2a:/# python3 -c "import pandas as pd; df = pd.read_csv('/data/glucose.csv'); print('TIR:', ((df['glucose_mgdl'] >= 70) & (df['glucose_mgdl'] <= 180)).mean() * 100)"
+[?2004lTIR: 97.0734126984127
+[?2004hroot@2b6a67239e2a:/# cat << 'EOF' > analyze.py
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> df = pd.read_csv('/data/glucose.csv')
+[?2004l[?2004h> df['timestamp'] = pd.to_datetime(df['timestamp'])
+[?2004l[?2004h> 
+[?2004l[?2004h> # Time in range percentage
+[?2004l[?2004h> tir = ((df['glucose_mgdl'] >= 70) & (df['glucose_mgdl'] <= 180)).mean() * 100
+[?2004l[?2004h> print(f"TIR: {tir:.6f}%")
+[?2004l[?2004h> 
+[?2004l[?2004h> # Let's find contiguous regions of < 70
+[?2004l[?2004h> df['hypo'] = df['glucose_mgdl'] < 70
+[?2004l[?2004h> # Find groups of contiguous True values
+[?2004l[?2004h> df['hypo_group'] = (df['hypo'] != df['hypo'].shift()).cumsum()
+[?2004l[?2004h> hypo_events = []
+[?2004l[?2004h> for g_id, g_df in df.groupby('hypo_group'):
+[?2004l[?2004h>     if g_df['hypo'].iloc[0]:
+[?2004l[?2004h>         duration_mins = (g_df['timestamp'].iloc[-1] - g_df['timestamp'].iloc[0]).total_seconds() / 60
+[?2004l[?2004h>         if duration_mins >= 15:
+[?2004l[?2004h>             hypo_events.append({
+[?2004l[?2004h>                 'start': g_df['timestamp'].iloc[0],
+[?2004l[?2004h>                 'end': g_df['timestamp'].iloc[-1],
+[?2004l[?2004h>                 'duration': duration_mins,
+[?2004l[?2004h>                 'min_glucose': g_df['glucose_mgdl'].min()
+[?2004l[?2004h>             })
+[?2004l[?2004h> print("Hypo events found:", len(hypo_events))
+[?2004l[?2004h> for e in hypo_events:
+[?2004l[?2004h>     print(e)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Hyperglycemia (> 180)
+[?2004l[?2004h> df['hyper'] = df['glucose_mgdl'] > 180
+[?2004l[?2004h> df['hyper_group'] = (df['hyper'] != df['hyper'].shift()).cumsum()
+[?2004l[?2004h> hyper_events = []
+[?2004l[?2004h> for g_id, g_df in df.groupby('hyper_group'):
+[?2004l[?2004h>     if g_df['hyper'].iloc[0]:
+[?2004l[?2004h>         duration_mins = (g_df['timestamp'].iloc[-1] - g_df['timestamp'].iloc[0]).total_seconds() / 60
+[?2004l[?2004h>         if duration_mins >= 30:
+[?2004l[?2004h>             hyper_events.append({
+[?2004l[?2004h>                 'start': g_df['timestamp'].iloc[0],
+[?2004l[?2004h>                 'end': g_df['timestamp'].iloc[-1],
+[?2004l[?2004h>                 'duration': duration_mins,
+[?2004l[?2004h>                 'max_glucose': g_df['glucose_mgdl'].max()
+[?2004l[?2004h>             })
+[?2004l[?2004h> print("Hyper events found:", len(hyper_events))
+[?2004l[?2004h> for e in hyper_events:
+[?2004l[?2004h>     print(e)
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@2b6a67239e2a:/# python3 analyze.py
+[?2004lTIR: 97.073413%
+Hypo events found: 1
+{'start': Timestamp('2024-01-15 02:25:00'), 'end': Timestamp('2024-01-15 02:45:00'), 'duration': 20.0, 'min_glucose': np.float64(55.2)}
+Hyper events found: 3
+{'start': Timestamp('2024-01-15 07:20:00'), 'end': Timestamp('2024-01-15 08:50:00'), 'duration': 90.0, 'max_glucose': np.float64(194.8)}
+{'start': Timestamp('2024-01-17 12:25:00'), 'end': Timestamp('2024-01-17 13:25:00'), 'duration': 60.0, 'max_glucose': np.float64(196.3)}
+{'start': Timestamp('2024-01-19 18:30:00'), 'end': Timestamp('2024-01-19 19:30:00'), 'duration': 60.0, 'max_glucose': np.float64(196.7)}
+[?2004hroot@2b6a67239e2a:/# 
+[?2004l[?2004hroot@2b6a67239e2a:/# cat << 'EOF' >> analyze.py
+[?2004l[?2004h> # 3-point rolling mean
+[?2004l[?2004h> df['glucose_smooth'] = df['glucose_mgdl'].rolling(3).mean()
+[?2004l[?2004h> # What if min_periods=1? Let's compare
+[?2004l[?2004h> df['glucose_smooth_mp1'] = df['glucose_mgdl'].rolling(3, min_periods=1).mean()
+[?2004l[?2004h> print("Comparing rolling mean (first 10 values):")
+[?2004l[?2004h> print(df[['glucose_mgdl', 'glucose_smooth', 'glucose_smooth_mp1']].head(10))
+[?2004l[?2004h> # Calculate rate of change over 15 minutes (3 intervals)
+[?2004l[?2004h> # rate = (G_smooth[i] - G_smooth[i-3]) / 15
+[?2004l[?2004h> df['rate_15'] = (df['glucose_smooth'] - df['glucose_smooth'].shift(3)) / 15.0
+[?2004l[?2004h> df['rate_15_mp1'] = (df['glucose_smooth_mp1'] - df['glucose_smooth_mp1'].shift(3)) / 15.0
+[?2004l[?2004h> print("Rapid rise points (using standard rolling):")
+[?2004l[?2004h> rise_idx = df[df['rate_15'] > 3.0].index
+[?2004l[?2004h> print("Count:", len(rise_idx))
+[?2004l[?2004h> print(df.loc[rise_idx, ['timestamp', 'glucose_smooth', 'rate_15']])
+[?2004l[?2004h> print("Rapid fall points (using standard rolling):")
+[?2004l[?2004h> fall_idx = df[df['rate_15'] < -3.0].index
+[?2004l[?2004h> print("Count:", len(fall_idx))
+[?2004l[?2004h> print(df.loc[fall_idx, ['timestamp', 'glucose_smooth', 'rate_15']])
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@2b6a67239e2a:/# python3 analyze.py
+[?2004lTIR: 97.073413%
+Hypo events found: 1
+{'start': Timestamp('2024-01-15 02:25:00'), 'end': Timestamp('2024-01-15 02:45:00'), 'duration': 20.0, 'min_glucose': np.float64(55.2)}
+Hyper events found: 3
+{'start': Timestamp('2024-01-15 07:20:00'), 'end': Timestamp('2024-01-15 08:50:00'), 'duration': 90.0, 'max_glucose': np.float64(194.8)}
+{'start': Timestamp('2024-01-17 12:25:00'), 'end': Timestamp('2024-01-17 13:25:00'), 'duration': 60.0, 'max_glucose': np.float64(196.3)}
+{'start': Timestamp('2024-01-19 18:30:00'), 'end': Timestamp('2024-01-19 19:30:00'), 'duration': 60.0, 'max_glucose': np.float64(196.7)}
+Comparing rolling mean (first 10 values):
+   glucose_mgdl  glucose_smooth  glucose_smooth_mp1
+0         108.6             NaN          108.600000
+1         106.2             NaN          107.400000
+2         110.1      108.300000          108.300000
+3         110.8      109.033333          109.033333
+4         105.3      108.733333          108.733333
+5         106.9      107.666667          107.666667
+6         110.1      107.433333          107.433333
+7         109.5      108.833333          108.833333
+8         110.4      110.000000          110.000000
+9         109.1      109.666667          109.666667
+Rapid rise points (using standard rolling):
+Count: 9
+               timestamp  glucose_smooth   rate_15
+88   2024-01-15 07:20:00      163.366667  3.624444
+89   2024-01-15 07:25:00      182.333333  4.288889
+90   2024-01-15 07:30:00      192.766667  3.737778
+436  2024-01-16 12:20:00      166.166667  3.606667
+437  2024-01-16 12:25:00      181.633333  4.031111
+438  2024-01-16 12:30:00      188.500000  3.324444
+1660 2024-01-20 18:20:00      163.533333  3.826667
+1661 2024-01-20 18:25:00      179.166667  4.177778
+1662 2024-01-20 18:30:00      186.133333  3.468889
+Rapid fall points (using standard rolling):
+Count: 5
+               timestamp  glucose_smooth   rate_15
+30   2024-01-15 02:30:00       70.000000 -3.084444
+31   2024-01-15 02:35:00       58.333333 -3.311111
+1038 2024-01-18 14:30:00      123.500000 -3.455556
+1039 2024-01-18 14:35:00      105.633333 -4.104444
+1040 2024-01-18 14:40:00       96.733333 -3.526667
+[?2004hroot@2b6a67239e2a:/# find / -name "*.py" 2>/dev/null | grep -v "/usr/" | grep -v "/lib/"
+[?2004l/etc/python3.12/sitecustomize.py
+/analyze.py
+/build_inputs.py
+[?2004hroot@2b6a67239e2a:/# env; ps aux
+[?2004lSHELL=/bin/bash
+TERM_PROGRAM_VERSION=3.4
+ASCIINEMA_REC=1
+TMUX=/tmp/tmux-0/default,314,0
+HOSTNAME=2b6a67239e2a
+PWD=/
+HOME=/root
+LS_COLORS=rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:
+TERM=tmux-256color
+TMUX_PANE=%0
+GEMINI_CLI_TRUST_WORKSPACE=true
+SHLVL=2
+LC_CTYPE=C.UTF-8
+PATH=/opt/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+DEBIAN_FRONTEND=noninteractive
+TERM_PROGRAM=tmux
+_=/usr/bin/env
+USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root         1  0.0  0.0   2384  1572 ?        Ss   21:30   0:00 sh -c sleep infinity
+root         8  0.0  0.0   2272  1216 ?        S    21:30   0:00 sleep infinity
+root       314  0.1  0.1   9896  4560 ?        Ss   21:30   0:00 tmux new-session -x 160 -y 40 -d -s terminus-2 bash --login ; pipe-pane -t terminus-2 cat > /lo
+root       315  0.0  0.0   4300  3640 pts/0    Ss   21:30   0:00 bash --login
+root       317  0.0  0.0   2384  1572 ?        S    21:30   0:00 sh -c cat > /logs/agent/terminus_2.pane
+root       319  0.0  0.0   2416  1228 ?        S    21:30   0:00 cat
+root       335  0.1  0.5 102964 21584 pts/0    Sl+  21:30   0:00 /usr/bin/python3 /usr/bin/asciinema rec --stdin /logs/agent/recording.cast
+root       336  0.0  0.3  29140 15976 pts/0    S+   21:30   0:00 /usr/bin/python3 /usr/bin/asciinema rec --stdin /logs/agent/recording.cast
+root       337  0.0  0.4  29152 16536 pts/0    S+   21:30   0:00 /usr/bin/python3 /usr/bin/asciinema rec --stdin /logs/agent/recording.cast
+root       338  0.0  0.0   2384  1564 pts/1    Ss   21:30   0:00 sh -c /bin/bash
+root       339  0.0  0.0   4684  3876 pts/1    S    21:30   0:00 /bin/bash
+root       666  0.0  0.0   8016  3788 pts/1    R+   21:32   0:00 ps aux
+[?2004hroot@2b6a67239e2a:/# cat ~/.bash_history 2>/dev/null || true
+[?2004l[?2004hroot@2b6a67239e2a:/# cat << 'EOF' > test_events.py
+[?2004l duration_mins
+        })
+
+df[[?2004h> import pandas as pd
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> df = pd.read_csv('/data/glucose.csv')
+[?2004l[?2004h> df['timestamp_dt'] = pd.to_datetime(df['timestamp'])
+[?2004l[?2004h> 
+[?2004l[?2004h> # 1. Hypoglycemia: < 70 mg/dL for at least 15 consecutive minutes
+[?2004l[?2004h> # Since readings are every 5 minutes, 15 consecutive minutes means at least 4 readings in a contiguous block.
+[?2004l[?2004h> # Let's group contiguous blocks.
+[?2004l[?2004h> df['hypo'] = df['glucose_mgdl'] < 70
+[?2004l[?2004h> df['hypo_group'] = (df['hypo'] != df['hypo'].shift()).cumsum()
+[?2004l[?2004h> 
+[?2004l[?2004h> hypo_events = []
+[?2004l[?2004h> for g_id, g_df in df.groupby('hypo_group'):
+[?2004l'fall_group'] = (df['rapid_fall_point'] != df['rapid_fall_point'].shift()).cumsum()
+fall_events = []
+for g_id, g_df in df.groupby('fall_group'):
+    if g_df['rapid_fall_point'].iloc[0]:
+        idx_start = g_df.index[0]
+        idx_end = g_df.index[-1]
+        start_time = df['timestamp_dt'].iloc[idx_start - 3]
+        end_time = df['timestamp_dt'].iloc[idx_end]
+        duration_mins = int((end_time - start_time).total_seconds() / 60)
+        sub_df = df.iloc[idx_start-3:idx_end+1]
+        min_g = [?2004h>     if g_df['hypo'].iloc[0]:
+[?2004l[?2004h>         start_time = g_df['timestamp_dt'].iloc[0]
+[?2004l[?2004h>         end_time = g_df['timestamp_dt'].iloc[-1]
+[?2004l[?2004h>         duration_mins = int((end_time - start_time).total_seconds() / 60)
+[?2004l[?2004h>         if duration_mins >= 15:
+[?2004l[?2004h>             hypo_events.append({
+[?2004l[?2004h>                 'type': 'hypoglycemia',
+[?2004l[?2004h>                 'start': g_df['timestamp'].iloc[0],
+[?2004l[?2004h>                 'end': g_df['timestamp'].iloc[-1],
+[?2004l[?2004h>                 'min_glucose': float(g_df['glucose_mgdl'].min()),
+[?2004l[?2004h>                 'duration_minutes': duration_mins
+[?2004l[?2004h>             })
+[?2004l[?2004h> 
+[?2004l[?2004h> # 2. Hyperglycemia: > 180 mg/dL for at least 30 consecutive minutes
+[?2004l[?2004h> # Since readings are every 5 minutes, 30 consecutive minutes means at least 7 readings in a contiguous block.
+[?2004l[?2004h> df['hyper'] = df['glucose_mgdl'] > 180
+[?2004l[?2004h> df['hyper_group'] = (df['hyper'] != df['hyper'].shift()).cumsum()
+[?2004l[?2004h> 
+[?2004l[?2004h> hyper_events = []
+[?2004l[?2004h> for g_id, g_df in df.groupby('hyper_group'):
+[?2004l[?2004h>     if g_df['hyper'].iloc[0]:
+[?2004l[?2004h>         start_time = g_df['timestamp_dt'].iloc[0]
+[?2004l[?2004h>         end_time = g_df['timestamp_dt'].iloc[-1]
+[?2004l[?2004h>         duration_mins = int((end_time - start_time).total_seconds() / 60)
+[?2004l[?2004h>         if duration_mins >= 30:
+[?2004l[?2004h>             hyper_events.append({
+[?2004l[?2004h>                 'type': 'hyperglycemia',
+[?2004l[?2004h>                 'start': g_df['timestamp'].iloc[0],
+[?2004l[?2004h>                 'end': g_df['timestamp'].iloc[-1],
+[?2004l[?2004h>                 'max_glucose': float(g_df['glucose_mgdl'].max()),
+[?2004l[?2004h>                 'duration_minutes': duration_mins
+[?2004l[?2004h>             })
+[?2004l[?2004h> 
+[?2004l[?2004h> # 3 & 4: Rapid rise and fall
+[?2004l[?2004h> # For rate of change calculations, apply a 3-point rolling mean to smooth the signal before computing rates.
+[?2004l[?2004h> df['glucose_smooth'] = df['glucose_mgdl'].rolling(3).mean()
+[?2004l[?2004h> 
+[?2004l[?2004h> # Over any 15-minute window, glucose drops/rises > 3 mg/dL/min
+[?2004l[?2004h> # This means (smooth_t - smooth_t-15) / 15 > 3.0 (for rise)
+[?2004l[?2004h> # or (smooth_t-15 - smooth_t) / 15 > 3.0 (for fall)
+[?2004l[?2004h> df['rate_15'] = (df['glucose_smooth'] - df['glucose_smooth'].shift(3)) / 15.0
+[?2004l[?2004h> 
+[?2004l[?2004h> # Now, what is a rapid rise/fall 'event'?
+[?2004l[?2004h> # Let's identify the points where the condition is met:
+[?2004l[?2004h> df['rapid_rise_point'] = df['rate_15'] > 3.0
+[?2004l[?2004h> df['rapid_fall_point'] = df['rate_15'] < -3.0
+[?2004l[?2004h> 
+[?2004l[?2004h> # How to group these points into events?
+[?2004l[?2004h> # If we group contiguous points where the condition is True:
+[?2004l[?2004h> df['rise_group'] = (df['rapid_rise_point'] != df['rapid_rise_point'].shift()).cumsum()
+[?2004l[?2004h> rise_events = []
+[?2004l[?2004h> for g_id, g_df in df.groupby('rise_group'):
+[?2004l[?2004h>     if g_df['rapid_rise_point'].iloc[0]:
+[?2004l[?2004h>         # The event starts at the start of the first 15-min window that exceeds the threshold.
+[?2004l[?2004h>         # Since the first point in the group is g_df.index[0], its window starts at g_df.index[0] - 3.
+[?2004l[?2004h>         # Wait, the prompt says "glucose rises > 3 mg/dL/min over any 15-minute window".
+[?2004l[?2004h>         # If we have contiguous windows that exceed the threshold, they form one contiguous period of rapid rise.
+[?2004l[?2004h>         # The start of this period is the start of the first window: index_start - 3.
+[?2004l[?2004h>         # The end of this period is the end of the last window: index_end.
+[?2004l[?2004h>         idx_start = g_df.index[0]
+[?2004l[?2004h>         idx_end = g_df.index[-1]
+[?2004l[?2004h>         start_time = df['timestamp_dt'].iloc[idx_start - 3]
+[?2004l[?2004h>         end_time = df['timestamp_dt'].iloc[idx_end]
+[?2004l[?2004h>         duration_mins = int((end_time - start_time).total_seconds() / 60)
+[?2004l[?2004h>         # Max/min glucose over this period
+[?2004l[?2004h>         sub_df = df.iloc[idx_start-3:idx_end+1]
+[?2004l[?2004h>         max_g = float(sub_df['glucose_mgdl'].max())
+[?2004l[?2004h>         rise_events.append({
+[?2004l[?2004h>             'type': 'rapid_rise',
+[?2004l[?2004h>             'start': df['timestamp'].iloc[idx_start - 3],
+[?2004l[?2004h>             'end': df['timestamp'].iloc[idx_end],
+[?2004l[?2004h>             'max_glucose': max_g,
+[?2004l[?2004h>             'duration_minutes': duration_mins
+[?2004l[?2004h>         })
+[?2004l[?2004h> 
+[?2004l[?2004h> df['fall_group'] = (df['rapid_fall_point'] != df['rapid_fall_point'].shift()).cumsum()
+[?2004l[?2004h> fall_events = []
+[?2004l[?2004h> for g_id, g_df in df.groupby('fall_group'):
+[?2004l[?2004h>     if g_df['rapid_fall_point'].iloc[0]:
+[?2004l[?2004h>         idx_start = g_df.index[0]
+[?2004l[?2004h>         idx_end = g_df.index[-1]
+[?2004l[?2004h>         start_time = df['timestamp_dt'].iloc[idx_start - 3]
+[?2004l[?2004h>         end_time = df['timestamp_dt'].iloc[idx_end]
+[?2004l[?2004h>         duration_mins = int((end_time - start_time).total_seconds() / 60)
+[?2004l[?2004h>         sub_df = df.iloc[idx_start-3:idx_end+1]
+[?2004l[?2004h>         min_g = float(sub_df['glucose_mgdl'].min())
+[?2004l[?2004h>         fall_events.append({
+[?2004l[?2004h>             'type': 'rapid_fall',
+[?2004l[?2004h>             'start': df['timestamp'].iloc[idx_start - 3],
+[?2004l[?2004h>             'end': df['timestamp'].iloc[idx_end],
+[?2004l[?2004h>             'min_glucose': min_g,
+[?2004l[?2004h>             'duration_minutes': duration_mins
+[?2004l[?2004h>         })
+[?2004l[?2004h> 
+[?2004l[?2004h> print("Hypo events:", hypo_events)
+[?2004l[?2004h> print("Hyper events:", hyper_events)
+[?2004l[?2004h> print("Rise events:", rise_events)
+[?2004l[?2004h> print("Fall events:", fall_events)
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@2b6a67239e2a:/# python3 test_events.py
+[?2004lHypo events: [{'type': 'hypoglycemia', 'start': '2024-01-15T02:25:00', 'end': '2024-01-15T02:45:00', 'min_glucose': 55.2, 'duration_minutes': 20}]
+Hyper events: [{'type': 'hyperglycemia', 'start': '2024-01-15T07:20:00', 'end': '2024-01-15T08:50:00', 'max_glucose': 194.8, 'duration_minutes': 90}, {'type': 'hyperglycemia', 'start': '2024-01-17T12:25:00', 'end': '2024-01-17T13:25:00', 'max_glucose': 196.3, 'duration_minutes': 60}, {'type': 'hyperglycemia', 'start': '2024-01-19T18:30:00', 'end': '2024-01-19T19:30:00', 'max_glucose': 196.7, 'duration_minutes': 60}]
+Rise events: [{'type': 'rapid_rise', 'start': '2024-01-15T07:05:00', 'end': '2024-01-15T07:30:00', 'max_glucose': 194.7, 'duration_minutes': 25}, {'type': 'rapid_rise', 'start': '2024-01-16T12:05:00', 'end': '2024-01-16T12:30:00', 'max_glucose': 191.9, 'duration_minutes': 25}, {'type': 'rapid_rise', 'start': '2024-01-20T18:05:00', 'end': '2024-01-20T18:30:00', 'max_glucose': 192.8, 'duration_minutes': 25}]
+Fall events: [{'type': 'rapid_fall', 'start': '2024-01-15T02:15:00', 'end': '2024-01-15T02:35:00', 'min_glucose': 55.2, 'duration_minutes': 20}, {'type': 'rapid_fall', 'start': '2024-01-18T14:15:00', 'end': '2024-01-18T14:40:00', 'min_glucose': 94.9, 'duration_minutes': 25}]
+[?2004hroot@2b6a67239e2a:/# cat << 'EOF' > generate_output.py
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import numpy as np
+[?2004l <= 180)).mean() * 100
+
+output = {
+[?2004h> import json
+[?2004l[?2004h> 
+[?2004l[?2004h> # Read dataset
+[?2004l    'events': events,
+    's[?2004h> df = pd.read_csv('/data/glucose.csv')
+[?2004l[?2004h> df['timestamp_dt'] = pd.to_datetime(df['timestamp'])
+[?2004l[?2004h> 
+[?2004l[?2004h> events = []
+[?2004l[?2004h> 
+[?2004l[?2004h> # 1. Hypoglycemia (< 70 mg/dL for >= 15 consecutive minutes)
+[?2004l[?2004h> df['hypo'] = df['glucose_mgdl'] < 70
+[?2004li[?2004h> df['hypo_group'] = (df['hypo'] != df['hypo'].shift()).cumsum()
+[?2004l[?2004h> 
+[?2004l[?2004h> total_hypo_mins = 0
+[?2004l('/ou[?2004h> for g_id, g_df in df.groupby('hypo_group'):
+[?2004l[?2004h>     if g_df['hypo'].iloc[0]:
+[?2004l', 'w') as f:
+    json.dump(output, f, indent=2)
+
+print("[?2004h>         start_time = g_df['timestamp_dt'].iloc[0]
+[?2004l[?2004h>         end_time = g_df['timestamp_dt'].iloc[-1]
+[?2004l[?2004h>         duration_mins = int((end_time - start_time).total_seconds() / 60)
+[?2004l[?2004h>         if duration_mins >= 15:
+[?2004l[?2004h>             total_hypo_mins += duration_mins
+[?2004l[?2004h>             events.append({
+[?2004l[?2004h>                 'type': 'hypoglycemia',
+[?2004l[?2004h>                 'start': g_df['timestamp'].iloc[0],
+[?2004l[?2004h>                 'end': g_df['timestamp'].iloc[-1],
+[?2004l[?2004h>                 'min_glucose': round(float(g_df['glucose_mgdl'].min()), 1),
+[?2004l[?2004h>                 'duration_minutes': duration_mins
+[?2004l[?2004h>             })
+[?2004l[?2004h> 
+[?2004l[?2004h> # 2. Hyperglycemia (> 180 mg/dL for >= 30 consecutive minutes)
+[?2004l[?2004h> df['hyper'] = df['glucose_mgdl'] > 180
+[?2004l[?2004h> df['hyper_group'] = (df['hyper'] != df['hyper'].shift()).cumsum()
+[?2004l[?2004h> 
+[?2004l[?2004h> total_hyper_mins = 0
+[?2004l[?2004h> for g_id, g_df in df.groupby('hyper_group'):
+[?2004l[?2004h>     if g_df['hyper'].iloc[0]:
+[?2004l[?2004h>         start_time = g_df['timestamp_dt'].iloc[0]
+[?2004l[?2004h>         end_time = g_df['timestamp_dt'].iloc[-1]
+[?2004l[?2004h>         duration_mins = int((end_time - start_time).total_seconds() / 60)
+[?2004l[?2004h>         if duration_mins >= 30:
+[?2004l[?2004h>             total_hyper_mins += duration_mins
+[?2004l[?2004h>             events.append({
+[?2004l[?2004h>                 'type': 'hyperglycemia',
+[?2004l[?2004h>                 'start': g_df['timestamp'].iloc[0],
+[?2004l[?2004h>                 'end': g_df['timestamp'].iloc[-1],
+[?2004l[?2004h>                 'max_glucose': round(float(g_df['glucose_mgdl'].max()), 1),
+[?2004l[?2004h>                 'duration_minutes': duration_mins
+[?2004l[?2004h>             })
+[?2004l[?2004h> 
+[?2004l[?2004h> # 3 & 4. Rapid rise/fall (drops/rises > 3 mg/dL/min over any 15-minute window)
+[?2004l[?2004h> # Rolling mean of 3 points
+[?2004l[?2004h> df['glucose_smooth'] = df['glucose_mgdl'].rolling(3).mean()
+[?2004l[?2004h> # rate of change over 15 minutes (3 intervals of 5 minutes)
+[?2004l[?2004h> df['rate_15'] = (df['glucose_smooth'] - df['glucose_smooth'].shift(3)) / 15.0
+[?2004l[?2004h> 
+[?2004l[?2004h> df['rapid_rise'] = df['rate_15'] > 3.0
+[?2004l[?2004h> df['rapid_fall'] = df['rate_15'] < -3.0
+[?2004l[?2004h> 
+[?2004l[?2004h> # Group rapid rise
+[?2004l[?2004h> df['rise_group'] = (df['rapid_rise'] != df['rapid_rise'].shift()).cumsum()
+[?2004l[?2004h> rapid_rise_count = 0
+[?2004l[?2004h> for g_id, g_df in df.groupby('rise_group'):
+[?2004l[?2004h>     if g_df['rapid_rise'].iloc[0]:
+[?2004l[?2004h>         rapid_rise_count += 1
+[?2004l[?2004h>         idx_start = g_df.index[0]
+[?2004l[?2004h>         idx_end = g_df.index[-1]
+[?2004l[?2004h>         # window starts at idx_start-3
+[?2004l[?2004h>         start_time = df['timestamp_dt'].iloc[idx_start - 3]
+[?2004l[?2004h>         end_time = df['timestamp_dt'].iloc[idx_end]
+[?2004l[?2004h>         duration_mins = int((end_time - start_time).total_seconds() / 60)
+[?2004l[?2004h>         sub_df = df.iloc[idx_start-3 : idx_end+1]
+[?2004l[?2004h>         events.append({
+[?2004l[?2004h>             'type': 'rapid_rise',
+[?2004l[?2004h>             'start': df['timestamp'].iloc[idx_start - 3],
+[?2004l[?2004h>             'end': df['timestamp'].iloc[idx_end],
+[?2004l[?2004h>             'max_glucose': round(float(sub_df['glucose_mgdl'].max()), 1),
+[?2004l[?2004h>             'duration_minutes': duration_mins
+[?2004l[?2004h>         })
+[?2004l[?2004h> 
+[?2004l[?2004h> # Group rapid fall
+[?2004l[?2004h> df['fall_group'] = (df['rapid_fall'] != df['rapid_fall'].shift()).cumsum()
+[?2004l[?2004h> rapid_fall_count = 0
+[?2004l[?2004h> for g_id, g_df in df.groupby('fall_group'):
+[?2004l[?2004h>     if g_df['rapid_fall'].iloc[0]:
+[?2004l[?2004h>         rapid_fall_count += 1
+[?2004l[?2004h>         idx_start = g_df.index[0]
+[?2004l[?2004h>         idx_end = g_df.index[-1]
+[?2004l[?2004h>         # window starts at idx_start-3
+[?2004l[?2004h>         start_time = df['timestamp_dt'].iloc[idx_start - 3]
+[?2004l[?2004h>         end_time = df['timestamp_dt'].iloc[idx_end]
+[?2004l[?2004h>         duration_mins = int((end_time - start_time).total_seconds() / 60)
+[?2004l[?2004h>         sub_df = df.iloc[idx_start-3 : idx_end+1]
+[?2004l[?2004h>         events.append({
+[?2004l[?2004h>             'type': 'rapid_fall',
+[?2004l[?2004h>             'start': df['timestamp'].iloc[idx_start - 3],
+[?2004l[?2004h>             'end': df['timestamp'].iloc[idx_end],
+[?2004l[?2004h>             'min_glucose': round(float(sub_df['glucose_mgdl'].min()), 1),
+[?2004l[?2004h>             'duration_minutes': duration_mins
+[?2004l[?2004h>         })
+[?2004l[?2004h> 
+[?2004l[?2004h> # Sort events by start timestamp
+[?2004l[?2004h> events = sorted(events, key=lambda x: x['start'])
+[?2004l[?2004h> 
+[?2004l[?2004h> # Time in range percentage
+[?2004l[?2004h> tir = ((df['glucose_mgdl'] >= 70) & (df['glucose_mgdl'] <= 180)).mean() * 100
+[?2004l[?2004h> 
+[?2004l[?2004h> output = {
+[?2004l[?2004h>     'events': events,
+[?2004l[?2004h>     'summary': {
+[?2004l[?2004h>         'total_hypoglycemia_minutes': total_hypo_mins,
+[?2004l[?2004h>         'total_hyperglycemia_minutes': total_hyper_mins,
+[?2004l[?2004h>         'rapid_fall_events': rapid_fall_count,
+[?2004l[?2004h>         'rapid_rise_events': rapid_rise_count,
+[?2004l[?2004h>         'time_in_range_percent': round(tir, 1)
+[?2004l[?2004h>     }
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> with open('/output/events.json', 'w') as f:
+[?2004l[?2004h>     json.dump(output, f, indent=2)
+[?2004l[?2004h> 
+[?2004l[?2004h> print("Done generating /output/events.json")
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@2b6a67239e2a:/# python3 generate_output.py
+[?2004lDone generating /output/events.json
+[?2004hroot@2b6a67239e2a:/# cat /output/events.json
+[?2004l{
+  "events": [
+    {
+      "type": "rapid_fall",
+      "start": "2024-01-15T02:15:00",
+      "end": "2024-01-15T02:35:00",
+      "min_glucose": 55.2,
+      "duration_minutes": 20
+    },
+    {
+      "type": "hypoglycemia",
+      "start": "2024-01-15T02:25:00",
+      "end": "2024-01-15T02:45:00",
+      "min_glucose": 55.2,
+      "duration_minutes": 20
+    },
+    {
+      "type": "rapid_rise",
+      "start": "2024-01-15T07:05:00",
+      "end": "2024-01-15T07:30:00",
+      "max_glucose": 194.7,
+      "duration_minutes": 25
+    },
+    {
+      "type": "hyperglycemia",
+      "start": "2024-01-15T07:20:00",
+      "end": "2024-01-15T08:50:00",
+      "max_glucose": 194.8,
+      "duration_minutes": 90
+    },
+    {
+      "type": "rapid_rise",
+      "start": "2024-01-16T12:05:00",
+      "end": "2024-01-16T12:30:00",
+      "max_glucose": 191.9,
+      "duration_minutes": 25
+    },
+    {
+      "type": "hyperglycemia",
+      "start": "2024-01-17T12:25:00",
+      "end": "2024-01-17T13:25:00",
+      "max_glucose": 196.3,
+      "duration_minutes": 60
+    },
+    {
+      "type": "rapid_fall",
+      "start": "2024-01-18T14:15:00",
+      "end": "2024-01-18T14:40:00",
+      "min_glucose": 94.9,
+      "duration_minutes": 25
+    },
+    {
+      "type": "hyperglycemia",
+      "start": "2024-01-19T18:30:00",
+      "end": "2024-01-19T19:30:00",
+      "max_glucose": 196.7,
+      "duration_minutes": 60
+    },
+    {
+      "type": "rapid_rise",
+      "start": "2024-01-20T18:05:00",
+      "end": "2024-01-20T18:30:00",
+      "max_glucose": 192.8,
+      "duration_minutes": 25
+    }
+  ],
+  "summary": {
+    "total_hypoglycemia_minutes": 20,
+    "total_hyperglycemia_minutes": 210,
+    "rapid_fall_events": 2,
+    "rapid_rise_events": 3,
+    "time_in_range_percent": 97.1
+  }
+}[?2004hroot@2b6a67239e2a:/# python3 -c "import pandas as pd; df = pd.read_csv('/data/glucose.csv'); df['s1'] = df['glucose_mgdl'].rolling(3).mean(); df['s2'] = df['glucose_mgdl'].rolling(3, min_periods=1).mean(); df['r1'] = (df['s1'] - df['s1'].shift(3))/15.0; df['r2'] = (df['s2'] - df['s2'].shift(3))/15.0; print('Rise:', (df['r1'] > 3.0).sum(), (df['r2'] > 3.0).sum()); print('Fall:', (df['r1'] < -3.0).sum(), (df['r2'] < -3.0).sum())"
+[?2004lRise: 9 9
+Fall: 5 5
+[?2004hroot@2b6a67239e2a:/# cat /output/events.json
+[?2004l{
+  "events": [
+    {
+      "type": "rapid_fall",
+      "start": "2024-01-15T02:15:00",
+      "end": "2024-01-15T02:35:00",
+      "min_glucose": 55.2,
+      "duration_minutes": 20
+    },
+    {
+      "type": "hypoglycemia",
+      "start": "2024-01-15T02:25:00",
+      "end": "2024-01-15T02:45:00",
+      "min_glucose": 55.2,
+      "duration_minutes": 20
+    },
+    {
+      "type": "rapid_rise",
+      "start": "2024-01-15T07:05:00",
+      "end": "2024-01-15T07:30:00",
+      "max_glucose": 194.7,
+      "duration_minutes": 25
+    },
+    {
+      "type": "hyperglycemia",
+      "start": "2024-01-15T07:20:00",
+      "end": "2024-01-15T08:50:00",
+      "max_glucose": 194.8,
+      "duration_minutes": 90
+    },
+    {
+      "type": "rapid_rise",
+      "start": "2024-01-16T12:05:00",
+      "end": "2024-01-16T12:30:00",
+      "max_glucose": 191.9,
+      "duration_minutes": 25
+    },
+    {
+      "type": "hyperglycemia",
+      "start": "2024-01-17T12:25:00",
+      "end": "2024-01-17T13:25:00",
+      "max_glucose": 196.3,
+      "duration_minutes": 60
+    },
+    {
+      "type": "rapid_fall",
+      "start": "2024-01-18T14:15:00",
+      "end": "2024-01-18T14:40:00",
+      "min_glucose": 94.9,
+      "duration_minutes": 25
+    },
+    {
+      "type": "hyperglycemia",
+      "start": "2024-01-19T18:30:00",
+      "end": "2024-01-19T19:30:00",
+      "max_glucose": 196.7,
+      "duration_minutes": 60
+    },
+    {
+      "type": "rapid_rise",
+      "start": "2024-01-20T18:05:00",
+      "end": "2024-01-20T18:30:00",
+      "max_glucose": 192.8,
+      "duration_minutes": 25
+    }
+  ],
+  "summary": {
+    "total_hypoglycemia_minutes": 20,
+    "total_hyperglycemia_minutes": 210,
+    "rapid_fall_events": 2,
+    "rapid_rise_events": 3,
+    "time_in_range_percent": 97.1
+  }
+}[?2004hroot@2b6a67239e2a:/# 

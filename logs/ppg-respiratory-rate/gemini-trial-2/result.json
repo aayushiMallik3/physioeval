@@ -1,0 +1,39 @@
+{
+    "id": "e0f1c2a2-5164-42f5-97ce-6dd1f42f6bb9",
+    "started_at": "2026-06-07T11:10:49.719944",
+    "updated_at": "2026-06-07T11:12:34.409577",
+    "finished_at": "2026-06-07T11:12:34.409577",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "terminus-2__gemini-3.5-flash__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "ppg-respiratory-rate__6qGAgr2"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 103723,
+        "n_cache_tokens": 16281,
+        "n_output_tokens": 9608,
+        "cost_usd": 0.22007714999999997
+    }
+}

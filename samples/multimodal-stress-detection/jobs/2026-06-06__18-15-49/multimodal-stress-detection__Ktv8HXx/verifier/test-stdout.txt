@@ -1,0 +1,57 @@
+Collecting pytest==8.4.1
+  Downloading pytest-8.4.1-py3-none-any.whl.metadata (7.7 kB)
+Requirement already satisfied: numpy in /opt/venv/lib/python3.12/site-packages (1.26.4)
+Requirement already satisfied: pandas in /opt/venv/lib/python3.12/site-packages (2.2.2)
+Requirement already satisfied: scipy in /opt/venv/lib/python3.12/site-packages (1.13.1)
+Requirement already satisfied: scikit-learn in /opt/venv/lib/python3.12/site-packages (1.5.0)
+Collecting iniconfig>=1 (from pytest==8.4.1)
+  Downloading iniconfig-2.3.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting packaging>=20 (from pytest==8.4.1)
+  Downloading packaging-26.2-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy<2,>=1.5 (from pytest==8.4.1)
+  Downloading pluggy-1.6.0-py3-none-any.whl.metadata (4.8 kB)
+Collecting pygments>=2.7.2 (from pytest==8.4.1)
+  Downloading pygments-2.20.0-py3-none-any.whl.metadata (2.5 kB)
+Requirement already satisfied: python-dateutil>=2.8.2 in /opt/venv/lib/python3.12/site-packages (from pandas) (2.9.0.post0)
+Requirement already satisfied: pytz>=2020.1 in /opt/venv/lib/python3.12/site-packages (from pandas) (2026.2)
+Requirement already satisfied: tzdata>=2022.7 in /opt/venv/lib/python3.12/site-packages (from pandas) (2026.2)
+Requirement already satisfied: joblib>=1.2.0 in /opt/venv/lib/python3.12/site-packages (from scikit-learn) (1.5.3)
+Requirement already satisfied: threadpoolctl>=3.1.0 in /opt/venv/lib/python3.12/site-packages (from scikit-learn) (3.6.0)
+Requirement already satisfied: six>=1.5 in /opt/venv/lib/python3.12/site-packages (from python-dateutil>=2.8.2->pandas) (1.17.0)
+Downloading pytest-8.4.1-py3-none-any.whl (365 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 365.5/365.5 kB 5.1 MB/s eta 0:00:00
+Downloading iniconfig-2.3.0-py3-none-any.whl (7.5 kB)
+Downloading packaging-26.2-py3-none-any.whl (100 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100.2/100.2 kB 4.6 MB/s eta 0:00:00
+Downloading pluggy-1.6.0-py3-none-any.whl (20 kB)
+Downloading pygments-2.20.0-py3-none-any.whl (1.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 7.6 MB/s eta 0:00:00
+Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest
+Successfully installed iniconfig-2.3.0 packaging-26.2 pluggy-1.6.0 pygments-2.20.0 pytest-8.4.1
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.1, pluggy-1.6.0 -- /opt/venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /tests
+collecting ... collected 6 items
+
+tests/test_outputs.py::test_predictions_file_exists PASSED               [ 16%]
+tests/test_outputs.py::test_predictions_valid_json PASSED                [ 33%]
+tests/test_outputs.py::test_predictions_have_required_fields PASSED      [ 50%]
+tests/test_outputs.py::test_predictions_cover_all_test_windows PASSED    [ 66%]
+tests/test_outputs.py::test_metadata_fields_present PASSED               [ 83%]
+tests/test_outputs.py::test_f1_score PASSED                              [100%]
+
+==================================== PASSES ====================================
+________________________________ test_f1_score _________________________________
+----------------------------- Captured stdout call -----------------------------
+
+[SCORE] F1=1.0000
+[REWARD] 1.000000
+=========================== short test summary info ============================
+PASSED tests/test_outputs.py::test_predictions_file_exists
+PASSED tests/test_outputs.py::test_predictions_valid_json
+PASSED tests/test_outputs.py::test_predictions_have_required_fields
+PASSED tests/test_outputs.py::test_predictions_cover_all_test_windows
+PASSED tests/test_outputs.py::test_metadata_fields_present
+PASSED tests/test_outputs.py::test_f1_score
+============================== 6 passed in 0.84s ===============================

@@ -1,0 +1,125 @@
+{
+    "id": "bf004d96-057d-4553-9185-0a0597b1649a",
+    "task_name": "ppg-respiratory-rate",
+    "trial_name": "ppg-respiratory-rate__5CvFPF5",
+    "trial_uri": "file:///Users/aayushimallik/Desktop/biomedical-ds-eval/samples/ppg-respiratory-rate/jobs/2026-06-07__11-12-35/ppg-respiratory-rate__5CvFPF5",
+    "task_id": {
+        "path": "."
+    },
+    "source": null,
+    "task_checksum": "308493b38392d91495c02e1bdfa01375f7afc3b9751ae842dc64bf56ba84ca12",
+    "config": {
+        "task": {
+            "path": ".",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "ppg-respiratory-rate__5CvFPF5",
+        "trials_dir": "jobs/2026-06-07__11-12-35",
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "terminus-2",
+            "import_path": null,
+            "model_name": "gemini/gemini-3.5-flash",
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "env": {},
+            "mcp_servers": []
+        },
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "env": {},
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "env": {},
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "job_id": "2701562a-a6a6-4c0f-9391-4033d7580c43"
+    },
+    "agent_info": {
+        "name": "terminus-2",
+        "version": "2.0.0",
+        "model_info": {
+            "name": "gemini-3.5-flash",
+            "provider": "gemini"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 66607,
+        "n_cache_tokens": 4063,
+        "n_output_tokens": 7429,
+        "cost_usd": 0.16128645,
+        "rollout_details": [],
+        "metadata": {
+            "n_episodes": 9,
+            "api_request_times_msec": [
+                2136.106014251709,
+                2042.5000190734863,
+                9676.430940628052,
+                9506.367921829224,
+                4756.217241287231,
+                4825.747013092041,
+                4894.175052642822,
+                2389.659881591797,
+                1537.208080291748
+            ],
+            "summarization_count": 0
+        }
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "exception_info": null,
+    "started_at": "2026-06-07T15:12:38.987191Z",
+    "finished_at": "2026-06-07T15:14:02.290254Z",
+    "environment_setup": {
+        "started_at": "2026-06-07T15:12:39.437423Z",
+        "finished_at": "2026-06-07T15:12:43.307316Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-06-07T15:12:43.307561Z",
+        "finished_at": "2026-06-07T15:12:51.658466Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-06-07T15:12:51.659128Z",
+        "finished_at": "2026-06-07T15:13:49.366505Z"
+    },
+    "verifier": {
+        "started_at": "2026-06-07T15:13:49.763787Z",
+        "finished_at": "2026-06-07T15:13:59.807384Z"
+    },
+    "step_results": null
+}

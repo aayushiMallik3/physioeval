@@ -1,0 +1,651 @@
+[?2004hroot@94828e2c84d4:/# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@94828e2c84d4:/# clear
+[?2004l[H[J[3J[?2004hroot@94828e2c84d4:/# head -n 10 /data/rr_intervals.csv
+[?2004lrr_ms
+850.0
+860.9698148711595
+815.85151663669
+866.7716980400395
+888.8918392020955
+791.4302849690905
+785.5506232436837
+835.2674414871275
+834.1954991217692
+[?2004hroot@94828e2c84d4:/# python3 -c 'import pandas; print(pandas.__version__)'
+[?2004l2.2.2
+[?2004hroot@94828e2c84d4:/# python3 -c "import scipy.signal; print(scipy.signal.lombscargle.__doc__)"
+[?2004l
+    lombscargle(x, y, freqs)
+
+    Computes the Lomb-Scargle periodogram.
+
+    The Lomb-Scargle periodogram was developed by Lomb [1]_ and further
+    extended by Scargle [2]_ to find, and test the significance of weak
+    periodic signals with uneven temporal sampling.
+
+    When *normalize* is False (default) the computed periodogram
+    is unnormalized, it takes the value ``(A**2) * N/4`` for a harmonic
+    signal with amplitude A for sufficiently large N.
+
+    When *normalize* is True the computed periodogram is normalized by
+    the residuals of the data around a constant reference model (at zero).
+
+    Input arrays should be 1-D and will be cast to float64.
+
+    Parameters
+    ----------
+    x : array_like
+        Sample times.
+    y : array_like
+        Measurement values.
+    freqs : array_like
+        Angular frequencies for output periodogram.
+    precenter : bool, optional
+        Pre-center measurement values by subtracting the mean.
+    normalize : bool, optional
+        Compute normalized periodogram.
+
+    Returns
+    -------
+    pgram : array_like
+        Lomb-Scargle periodogram.
+
+    Raises
+    ------
+    ValueError
+        If the input arrays `x` and `y` do not have the same shape.
+
+    See Also
+    --------
+    istft: Inverse Short Time Fourier Transform
+    check_COLA: Check whether the Constant OverLap Add (COLA) constraint is met
+    welch: Power spectral density by Welch's method
+    spectrogram: Spectrogram by Welch's method
+    csd: Cross spectral density by Welch's method
+
+    Notes
+    -----
+    This subroutine calculates the periodogram using a slightly
+    modified algorithm due to Townsend [3]_ which allows the
+    periodogram to be calculated using only a single pass through
+    the input arrays for each frequency.
+
+    The algorithm running time scales roughly as O(x * freqs) or O(N^2)
+    for a large number of samples and frequencies.
+
+    References
+    ----------
+    .. [1] N.R. Lomb "Least-squares frequency analysis of unequally spaced
+           data", Astrophysics and Space Science, vol 39, pp. 447-462, 1976
+
+    .. [2] J.D. Scargle "Studies in astronomical time series analysis. II -
+           Statistical aspects of spectral analysis of unevenly spaced data",
+           The Astrophysical Journal, vol 263, pp. 835-853, 1982
+
+    .. [3] R.H.D. Townsend, "Fast calculation of the Lomb-Scargle
+           periodogram using graphics processing units.", The Astrophysical
+           Journal Supplement Series, vol 191, pp. 247-253, 2010
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import matplotlib.pyplot as plt
+    >>> rng = np.random.default_rng()
+
+    First define some input parameters for the signal:
+
+    >>> A = 2.
+    >>> w0 = 1.  # rad/sec
+    >>> nin = 150
+    >>> nout = 100000
+
+    Randomly generate sample times:
+
+    >>> x = rng.uniform(0, 10*np.pi, nin)
+
+    Plot a sine wave for the selected times:
+
+    >>> y = A * np.cos(w0*x)
+
+    Define the array of frequencies for which to compute the periodogram:
+
+    >>> w = np.linspace(0.01, 10, nout)
+
+    Calculate Lomb-Scargle periodogram:
+
+    >>> import scipy.signal as signal
+    >>> pgram = signal.lombscargle(x, y, w, normalize=True)
+
+    Now make a plot of the input data:
+
+    >>> fig, (ax_t, ax_w) = plt.subplots(2, 1, constrained_layout=True)
+    >>> ax_t.plot(x, y, 'b+')
+    >>> ax_t.set_xlabel('Time [s]')
+
+    Then plot the normalized periodogram:
+
+    >>> ax_w.plot(w, pgram)
+    >>> ax_w.set_xlabel('Angular frequency [rad/s]')
+    >>> ax_w.set_ylabel('Normalized amplitude')
+    >>> plt.show()
+
+    
+[?2004hroot@94828e2c84d4:/# python3 -c "import scipy.signal; help(scipy.signal.lombscargle)" > doc.txt; head -n 30 doc.txt
+[?2004lHelp on function lombscargle in module scipy.signal._spectral_py:
+
+lombscargle(x, y, freqs, precenter=False, normalize=False)
+    lombscargle(x, y, freqs)
+
+    Computes the Lomb-Scargle periodogram.
+
+    The Lomb-Scargle periodogram was developed by Lomb [1]_ and further
+    extended by Scargle [2]_ to find, and test the significance of weak
+    periodic signals with uneven temporal sampling.
+
+    When *normalize* is False (default) the computed periodogram
+    is unnormalized, it takes the value ``(A**2) * N/4`` for a harmonic
+    signal with amplitude A for sufficiently large N.
+
+    When *normalize* is True the computed periodogram is normalized by
+    the residuals of the data around a constant reference model (at zero).
+
+    Input arrays should be 1-D and will be cast to float64.
+
+    Parameters
+    ----------
+    x : array_like
+        Sample times.
+    y : array_like
+        Measurement values.
+    freqs : array_like
+        Angular frequencies for output periodogram.
+    precenter : bool, optional
+        Pre-center measurement values by subtracting the mean.
+[?2004hroot@94828e2c84d4:/# cat << 'EOF' > experiment.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> 
+[?2004l[?2004h> fs = 1.0
+[?2004l[?2004h> N = 1000
+[?2004l[?2004h> t = np.cumsum(np.random.exponential(1.0/fs, N))
+[?2004l[?2004h> f0 = 0.1
+[?2004l[?2004h> A = 5.0
+[?2004l[?2004h> y = A * np.sin(2 * np.pi * f0 * t)
+[?2004l[?2004h> 
+[?2004l[?2004h> true_var = np.var(y)
+[?2004l[?2004h> print(f"True variance of y: {true_var:.4f}")
+[?2004l[?2004h> 
+[?2004l[?2004h> freqs_hz = np.linspace(0.001, 0.5, 5000)
+[?2004l[?2004h> ws = 2 * np.pi * freqs_hz
+[?2004l[?2004h> 
+[?2004l[?2004h> pgram = signal.lombscargle(t, y, ws, precenter=True, normalize=False)
+[?2004l[?2004h> 
+[?2004l[?2004h> peak_val = np.max(pgram)
+[?2004l[?2004h> print(f"Peak value in pgram: {peak_val:.4f}")
+[?2004l[?2004h> print(f"Expected peak (A**2 * N / 4): {A**2 * N / 4:.4f}")
+[?2004l[?2004h> 
+[?2004l[?2004h> PSD_hz = 4 * pgram / N
+[?2004l[?2004h> integral_PSD = np.sum(PSD_hz) * (freqs_hz[1] - freqs_hz[0])
+[?2004l[?2004h> print(f"Integral of 4 * pgram / N: {integral_PSD:.4f}")
+[?2004l[?2004h> 
+[?2004l[?2004h> pgram_norm = signal.lombscargle(t, y, ws, precenter=True, normalize=True)
+[?2004l[?2004h> print(f"Peak of normalized pgram: {np.max(pgram_norm):.4f}")
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@94828e2c84d4:/# python3 experiment.py
+[?2004lTrue variance of y: 12.7222
+Peak value in pgram: 6351.2241
+Expected peak (A**2 * N / 4): 6250.0000
+Integral of 4 * pgram / N: 0.0508
+Peak of normalized pgram: 0.9984
+[?2004hroot@94828e2c84d4:/# python3 -c "import urllib.request; print('ready')"
+[?2004lready
+[?2004hroot@94828e2c84d4:/# cat << 'EOF' > noise_test.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> 
+[?2004l[?2004h> fs = 1.0
+[?2004l[?2004h> N = 5000
+[?2004l[?2004h> t = np.cumsum(np.random.exponential(1.0/fs, N))
+[?2004l[?2004h> y = np.random.normal(0, 10.0, N)
+[?2004l[?2004h> 
+[?2004l[?2004h> true_var = np.var(y)
+[?2004l[?2004h> print(f"True variance: {true_var:.4f}")
+[?2004l[?2004h> 
+[?2004l[?2004h> freqs_hz = np.linspace(0.0001, 0.5, 5000)
+[?2004l[?2004h> ws = 2 * np.pi * freqs_hz
+[?2004l[?2004h> df = freqs_hz[1] - freqs_hz[0]
+[?2004l[?2004h> 
+[?2004l[?2004h> pgram = signal.lombscargle(t, y, ws, precenter=True, normalize=False)
+[?2004l[?2004h> 
+[?2004l[?2004h> sum_pgram_df = np.sum(pgram) * df
+[?2004l[?2004h> C = true_var / sum_pgram_df
+[?2004l[?2004h> print(f"Sum of pgram * df: {sum_pgram_df:.4f}")
+[?2004l[?2004h> print(f"Ratio (true_var / (sum_pgram * df)): {C:.6f}")
+[?2004l[?2004h> print(f"C * N: {C * N:.6f}")
+[?2004l[?2004h> print(f"C * N * pi: {C * N * np.pi:.6f}")
+[?2004l[?2004h> print(f"C * N / pi: {C * N / np.pi:.6f}")
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@94828e2c84d4:/# python3 noise_test.py
+[?2004lTrue variance: 96.6341
+Sum of pgram * df: 49.1159
+Ratio (true_var / (sum_pgram * df)): 1.967473
+C * N: 9837.363097
+C * N * pi: 30904.987637
+C * N / pi: 3131.329928
+[?2004hroot@94828e2c84d4:/# python3 -c '
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> for N in [500, 1000, 2000]:
+[?2004l[?2004h>     t = np.cumsum(np.random.exponential(1.0, N))
+[?2004l[?2004h>     y = np.random.normal(0, 10.0, N)
+[?2004l[?2004h>     true_var = np.var(y)
+[?2004l[?2004h>     freqs_hz = np.linspace(0.0001, 0.5, 5000)
+[?2004l[?2004h>     ws = 2 * np.pi * freqs_hz
+[?2004l[?2004h>     df = freqs_hz[1] - freqs_hz[0]
+[?2004l[?2004h>     pgram = signal.lombscargle(t, y, ws, precenter=True, normalize=False)
+[?2004l[?2004h>     # Let us compute PSD = 4 * pgram / N or whatever
+[?2004l[?2004h>     # Let us see the ratio of true_var to the integral of PSD
+[?2004l[?2004h>     # Integral of 4 * pgram / N is (4/N) * sum_pgram_df
+[?2004l[?2004h>     sum_pgram_df = np.sum(pgram) * df
+[?2004l[?2004h>     integral_PSD = (4 / N) * sum_pgram_df
+[?2004l[?2004h>     print(f"N={N}, True Var={true_var:.4f}, Integral of (4/N*pgram)={integral_PSD:.4f}, Ratio={true_var/integral_PSD:.4f}")
+[?2004l[?2004h> '
+[?2004lN=500, True Var=102.5033, Integral of (4/N*pgram)=0.3738, Ratio=274.1932
+N=1000, True Var=101.3335, Integral of (4/N*pgram)=0.1905, Ratio=531.9033
+N=2000, True Var=99.8158, Integral of (4/N*pgram)=0.1009, Ratio=989.3850
+[?2004hroot@94828e2c84d4:/# python3 -c "import astropy; print(astropy.__version__)"
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'astropy'
+[?2004hroot@94828e2c84d4:/# python3 -c "
+[?2004l[?2004h> import urllib.request
+[?2004l[?2004h> import json
+[?2004l[?2004h> import urllib.parse
+[?2004l[?2004h> # Let's search duckduckgo html for 'lomb-scargle hrv scipy power' or similar to see the formula
+[?2004l[?2004h> url = 'https://html.duckduckgo.com/html/?q=' + urllib.parse.quote('lomb-scargle hrv scipy "lombscargle" power ms2')
+[?2004l[?2004h> req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+[?2004l[?2004h> try:
+[?2004l[?2004h>     with urllib.request.urlopen(req) as response:
+[?2004l[?2004h>         html = response.read().decode('utf-8')
+[?2004l[?2004h>         # Print some matches or snippet
+[?2004l[?2004h>         from bs4 import BeautifulSoup
+[?2004l[?2004h>         soup = BeautifulSoup(html, 'html.parser')
+[?2004l[?2004h>         for a in soup.find_all('a', class_='result__snippet'):
+[?2004l[?2004h>             print(a.get_text())
+[?2004l[?2004h> except Exception as e:
+[?2004l[?2004h>     print(e)
+[?2004l[?2004h> "
+[?2004lNo module named 'bs4'
+[?2004hroot@94828e2c84d4:/# python3 -c "
+[?2004l[?2004h> import urllib.request, urllib.parse, re
+[?2004l[?2004h> url = 'https://html.duckduckgo.com/html/?q=' + urllib.parse.quote('scipy.signal.lombscargle hrv "power" ms2')
+[?2004l[?2004h> req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+[?2004l[?2004h> try:
+[?2004l[?2004h>     with urllib.request.urlopen(req) as response:
+[?2004l[?2004h>         html = response.read().decode('utf-8')
+[?2004l[?2004h>         # extract plain text from snippets
+[?2004l[?2004h>         snippets = re.findall(r'class=\"result__snippet\"[^>]*>(.*?)</a>', html, re.DOTALL)
+[?2004l[?2004h>         for s in snippets:
+[?2004l[?2004h>             # strip tags
+[?2004l[?2004h>             clean = re.sub(r'<[^>]+>', '', s)
+[?2004l[?2004h>             print(clean.strip())
+[?2004l[?2004h>             print('-'*40)
+[?2004l[?2004h> except Exception as e:
+[?2004l[?2004h>     print(e)
+[?2004l[?2004h> "
+[?2004l[?2004hroot@94828e2c84d4:/# python3 -c "
+[?2004l[?2004h> import urllib.request, urllib.parse, re
+[?2004l[?2004h> url = 'https://html.duckduckgo.com/html/?q=' + urllib.parse.quote('scipy lombscargle hrv "lf_power"')
+[?2004l[?2004h> req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+[?2004l[?2004h> try:
+[?2004l[?2004h>     with urllib.request.urlopen(req) as r:
+[?2004l[?2004h>         html = r.read().decode('utf-8')
+[?2004l[?2004h>         snippets = re.findall(r'class=\"result__snippet\"[^>]*>(.*?)</a>', html, re.DOTALL)
+[?2004l[?2004h>         for s in snippets:
+[?2004l[?2004h>             print(re.sub(r'<[^>]+>', '', s).strip())
+[?2004l[?2004h>             print('-'*40)
+[?2004l[?2004h> except Exception as e:
+[?2004l[?2004h>     print(e)
+[?2004l[?2004h> "
+[?2004l[?2004hroot@94828e2c84d4:/# python3 -c "
+[?2004l[?2004h> import urllib.request, urllib.parse
+[?2004l[?2004h> url = 'https://html.duckduckgo.com/html/?q=' + urllib.parse.quote('scipy lombscargle hrv')
+[?2004l[?2004h> req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+[?2004l[?2004h> try:
+[?2004l[?2004h>     with urllib.request.urlopen(req) as r:
+[?2004l[?2004h>         html = r.read().decode('utf-8')
+[?2004l[?2004h>         with open('ddg.html', 'w') as f:
+[?2004l[?2004h>             f.write(html)
+[?2004l[?2004h>         print('Length of html:', len(html))
+[?2004l[?2004h> except Exception as e:
+[?2004l[?2004h>     print(e)
+[?2004l[?2004h> "
+[?2004lLength of html: 14233
+[?2004hroot@94828e2c84d4:/# head -n 50 ddg.html
+[?2004l<!-- <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"> -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="canonical" href="https://duckduckgo.com/">
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=1">
+    <meta name="referrer" content="origin">
+    <title>
+        DuckDuckGo
+    </title>
+    <link rel="preload" href="/font/ProximaNova-Reg-webfont.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+    <link rel="preload" href="/font/ProximaNova-Sbold-webfont.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+    <link title="DuckDuckGo (Lite)" type="application/opensearchdescription+xml" rel="search" href="//duckduckgo.com/opensearch_lite_v2.xml">
+    <link rel="icon" href="//duckduckgo.com/favicon.ico" type="image/x-icon"/>
+    <link id="icon60" rel="apple-touch-icon" href="//duckduckgo.com/assets/icons/meta/DDG-iOS-icon_60x60.png?v=2"/>
+    <link id="icon76" rel="apple-touch-icon" sizes="76x76" href="//duckduckgo.com/assets/icons/meta/DDG-iOS-icon_76x76.png?v=2"/>
+    <link id="icon120" rel="apple-touch-icon" sizes="120x120" href="//duckduckgo.com/assets/icons/meta/DDG-iOS-icon_120x120.png?v=2"/>
+    <link id="icon152" rel="apple-touch-icon" sizes="152x152" href="//duckduckgo.com/assets/icons/meta/DDG-iOS-icon_152x152.png?v=2"/>
+    <link rel="image_src" href="//duckduckgo.com/assets/icons/meta/DDG-icon_256x256.png">
+    <link rel="stylesheet" media="handheld, all" href="//duckduckgo.com/dist/l.304bf63bbd053ee46b28.css" type="text/css"/>
+    <link rel="stylesheet" media="handheld, all" href="//duckduckgo.com/dist/lc.844e8ff9baa78da64b59.css" type="text/css"/>
+</head>
+
+<body>
+    <a name="top"></a>
+    <center id="lite_wrapper">
+        <br>
+        <a class="header-url" href="/html/">
+            <span class="header">DuckDuckGo</span>
+        </a>
+        <br><br>
+
+        
+        <iframe name="ifr" width="0" height="0" border="0" class="hidden"></iframe>
+        <form id="img-form" action="//duckduckgo.com/anomaly.js?sv=html&cc=sre&ti=1780781400&gk=d4cd0dabcf4caa22ad92fab40844c786&p=abcd9cdd342d5e5e384aac965adcafcc-82fd90a42c4d2b0240a2d2f5fc3b9c53-f49d97db1108dc9a066903145cbca843-11bddaf660289ab73f55016ac2a1fff9-ecd4427bdc049b77fc3ee1fe3bfa506c-e64d7f539d3864ff882a3e67350e9060-1b4940d754398e54389e010ea043e7d6-c10125ba24aad57a77790e5629d66f4e-2dc9290de0f9d500236a18a9d6f9154b&q=scipy lombscargle hrv&o=ghDC9q4ba5xCb8rAOjIGFaID1Qy6iRK7g4u7nFrLMdzJy6Wz8HFdczoN4sIwcPHn%0A&r=use" target="ifr" method="POST"></form>
+        <form id="challenge-form" action="//duckduckgo.com/anomaly.js?sv=html&cc=sre&st=1780781400&gk=d4cd0dabcf4caa22ad92fab40844c786&p=abcd9cdd342d5e5e384aac965adcafcc-82fd90a42c4d2b0240a2d2f5fc3b9c53-f49d97db1108dc9a066903145cbca843-11bddaf660289ab73f55016ac2a1fff9-ecd4427bdc049b77fc3ee1fe3bfa506c-e64d7f539d3864ff882a3e67350e9060-1b4940d754398e54389e010ea043e7d6-c10125ba24aad57a77790e5629d66f4e-2dc9290de0f9d500236a18a9d6f9154b&q=scipy lombscargle hrv&o=ghDC9q4ba5xCb8rAOjIGFaID1Qy6iRK7g4u7nFrLMdzJy6Wz8HFdczoN4sIwcPHn%0A&r=use" method="POST">
+            <div class="anomaly-modal__mask">
+                <div class="anomaly-modal__modal  is-ie" data-testid="anomaly-modal">
+                    <div class="anomaly-modal__title">Unfortunately, bots use DuckDuckGo too.</div>
+                    <div class="anomaly-modal__description">Please complete the following challenge to confirm this search was made by a human.</div>
+                    <div class="anomaly-modal__instructions">Select all squares containing a duck:</div>
+                    <div class="anomaly-modal__puzzle-margins">
+                        <div class="anomaly-modal__puzzle">
+                            
+                                <div class="anomaly-modal__box" data-index="0">
+                                    
+                                    
+                                        <label class="" for="image-check_abcd9cdd342d5e5e384aac965adcafcc" data-testid="anomaly-modal-tile-0">
+[?2004hroot@94828e2c84d4:/# cat << 'EOF' > ls_scaling_test.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> def test_scaling(N, T, A, f0):
+[?2004l[?2004h>     t = np.sort(np.random.uniform(0, T, N))
+[?2004l[?2004h>     y = A * np.sin(2 * np.pi * f0 * t)
+[?2004l[?2004h>     true_var = A**2 / 2.0
+[?2004l[?2004h>     freqs_hz = np.linspace(0.0, 2*f0, 10000)
+[?2004l[?2004h>     ws = 2 * np.pi * freqs_hz
+[?2004l[?2004h>     df = freqs_hz[1] - freqs_hz[0]
+[?2004l[?2004h>     pgram = signal.lombscargle(t, y, ws, precenter=True, normalize=False)
+[?2004l[?2004h>     integral_hz = np.sum(pgram) * df
+[?2004l[?2004h>     print(f"N={N:4d}, T={T:4d} | C_hz * N/T = {true_var / integral_hz * N / T:.6f} | C_hz * 4/T = {true_var / integral_hz * 4/T:.6f} | C_hz * T/N = {true_var / integral_hz * T / N:.6f} | C_hz * N = {true_var / integral_hz * N:.6f} | C_hz * T = {true_var / integral_hz * T:.6f}")
+[?2004l[?2004h> test_scaling(N=500, T=100, A=2.0, f0=0.1)
+[?2004l[?2004h> test_scaling(N=1000, T=100, A=2.0, f0=0.1)
+[?2004l[?2004h> test_scaling(N=500, T=200, A=2.0, f0=0.1)
+[?2004l[?2004h> test_scaling(N=1000, T=200, A=2.0, f0=0.1)
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@94828e2c84d4:/# python3 ls_scaling_test.py
+[?2004lTraceback (most recent call last):
+  File "//ls_scaling_test.py", line 13, in <module>
+    test_scaling(N=500, T=100, A=2.0, f0=0.1)
+  File "//ls_scaling_test.py", line 10, in test_scaling
+    pgram = signal.lombscargle(t, y, ws, precenter=True, normalize=False)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/scipy/signal/_spectral_py.py", line 146, in lombscargle
+    pgram = _lombscargle(x, y - y.mean(), freqs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ZeroDivisionError: ()
+[?2004hroot@94828e2c84d4:/# sed -i 's/0.0,/1e-5,/g' ls_scaling_test.py
+[?2004l[?2004hroot@94828e2c84d4:/# python3 ls_scaling_test.py
+[?2004lN= 500, T= 100 | C_hz * N/T = 1.880135 | C_hz * 4/T = 0.015041 | C_hz * T/N = 0.075205 | C_hz * N = 188.013465 | C_hz * T = 37.602693
+Traceback (most recent call last):
+  File "//ls_scaling_test.py", line 14, in <module>
+    test_scaling(N=11e-5, T=100, A=2.0, f0=0.1)
+  File "//ls_scaling_test.py", line 4, in test_scaling
+    t = np.sort(np.random.uniform(0, T, N))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "numpy/random/mtrand.pyx", line 1158, in numpy.random.mtrand.RandomState.uniform
+  File "_common.pyx", line 636, in numpy.random._common.cont
+TypeError: expected a sequence of integers or a single integer, got '0.00011'
+[?2004hroot@94828e2c84d4:/# cat << 'EOF' > ls_scaling_test.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> def test_scaling(N, T, A, f0):
+[?2004l[?2004h>     t = np.sort(np.random.uniform(0.0, float(T), N))
+[?2004l[?2004h>     y = A * np.sin(2 * np.pi * f0 * t)
+[?2004l[?2004h>     true_var = A**2 / 2.0
+[?2004l[?2004h>     freqs_hz = np.linspace(1e-5, 2 * f0, 10000)
+[?2004l[?2004h>     ws = 2 * np.pi * freqs_hz
+[?2004l[?2004h>     df = freqs_hz[1] - freqs_hz[0]
+[?2004l[?2004h>     pgram = signal.lombscargle(t, y, ws, precenter=True, normalize=False)
+[?2004l[?2004h>     integral_hz = np.sum(pgram) * df
+[?2004l[?2004h>     print(f"N={N:4d}, T={T:4d} | true_var/integral_hz={true_var/integral_hz:.6f} | C * N / T = {true_var/integral_hz * N / T:.6f} | C * 4 / N = {true_var/integral_hz * 4 / N:.6f}")
+[?2004l[?2004h> test_scaling(500, 100, 2.0, 0.1)
+[?2004l[?2004h> test_scaling(1000, 100, 2.0, 0.1)
+[?2004l[?2004h> test_scaling(500, 200, 2.0, 0.1)
+[?2004l[?2004h> test_scaling(1000, 200, 2.0, 0.1)
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@94828e2c84d4:/# python3 ls_scaling_test.py
+[?2004lN= 500, T= 100 | true_var/integral_hz=0.360906 | C * N / T = 1.804531 | C * 4 / N = 0.002887
+N=1000, T= 100 | true_var/integral_hz=0.202748 | C * N / T = 2.027483 | C * 4 / N = 0.000811
+N= 500, T= 200 | true_var/integral_hz=0.674357 | C * N / T = 1.685892 | C * 4 / N = 0.005395
+N=1000, T= 200 | true_var/integral_hz=0.363193 | C * N / T = 1.815966 | C * 4 / N = 0.001453
+[?2004hroot@94828e2c84d4:/# cat << 'EOF' > test_psd_integration.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> def test_noise(fs, N, target_var):
+[?2004l[?2004h>     t = np.cumsum(np.random.exponential(1.0/fs, N))
+[?2004l[?2004h>     y = np.random.normal(0, np.sqrt(target_var), N)
+[?2004l[?2004h>     true_var = np.var(y)
+[?2004l[?2004h>     freqs_hz = np.linspace(1e-5, fs / 2.0, 5000)
+[?2004l[?2004h>     ws = 2 * np.pi * freqs_hz
+[?2004l[?2004h>     df = freqs_hz[1] - freqs_hz[0]
+[?2004l[?2004h>     pgram = signal.lombscargle(t, y, ws, precenter=True, normalize=False)
+[?2004l[?2004h>     psd = 2 * pgram / fs
+[?2004l[?2004h>     psd_integral = np.sum(psd) * df
+[?2004l[?2004h>     print(f"fs={fs:5.1f} | True Var={true_var:8.3f} | Integrated PSD={psd_integral:8.3f} | Ratio={true_var/psd_integral:.4f}")
+[?2004l[?2004h> test_noise(fs=1.0, N=3000, target_var=100.0)
+[?2004l[?2004h> test_noise(fs=5.0, N=3000, target_var=100.0)
+[?2004l[?2004h> test_noise(fs=10.0, N=3000, target_var=100.0)
+[?2004l[?2004h> test_noise(fs=0.2, N=3000, target_var=100.0)
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@94828e2c84d4:/# python3 test_psd_integration.py
+[?2004lfs=  1.0 | True Var=  98.370 | Integrated PSD=  95.854 | Ratio=1.0262
+fs=  5.0 | True Var= 101.708 | Integrated PSD= 103.348 | Ratio=0.9841
+fs= 10.0 | True Var= 100.801 | Integrated PSD= 101.390 | Ratio=0.9942
+fs=  0.2 | True Var= 102.416 | Integrated PSD= 102.196 | Ratio=1.0022
+[?2004hroot@94828e2c84d4:/# cat << 'EOF' > calculate_hrv.py
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> df = pd.read_csv('/data/rr_intervals.csv')
+[?2004l[?2004h> rr_ms = df['rr_ms'].values
+[?2004l[?2004h> sdnn_ms = np.std(rr_ms, ddof=1)
+[?2004l[?2004h> diff_rr = np.diff(rr_ms)
+[?2004l[?2004h> rmssd_ms = np.sqrt(np.mean(diff_rr ** 2))
+[?2004l[?2004h> nn50 = np.sum(np.abs(diff_rr) > 50)
+[?2004l[?2004h> pnn50_percent = (nn50 / len(diff_rr)) * 100.0
+[?2004l[?2004h> mean_hr_bpm = 60000.0 / np.mean(rr_ms)
+[?2004l[?2004h> t = np.cumsum(rr_ms) / 1000.0
+[?2004l[?2004h> fs = 1000.0 / np.mean(rr_ms)
+[?2004l[?2004h> df_freq = 0.0001
+[?2004l[?2004h> freqs_hz = np.arange(0.0001, 0.5, df_freq)
+[?2004l[?2004h> ws = 2 * np.pi * freqs_hz
+[?2004l[?2004h> pgram = signal.lombscargle(t, rr_ms, ws, precenter=True, normalize=False)
+[?2004l[?2004h> psd = 2 * pgram / fs
+[?2004l[?2004h> lf_mask = (freqs_hz >= 0.04) & (freqs_hz < 0.15)
+[?2004l[?2004h> hf_mask = (freqs_hz >= 0.15) & (freqs_hz <= 0.40)
+[?2004l[?2004h> lf_power = np.sum(psd[lf_mask]) * df_freq
+[?2004l[?2004h> hf_power = np.sum(psd[hf_mask]) * df_freq
+[?2004l[?2004h> lf_hf_ratio = lf_power / hf_power
+[?2004l[?2004h> print(f"sdnn_ms: {sdnn_ms:.4f}")
+[?2004l[?2004h> print(f"rmssd_ms: {rmssd_ms:.4f}")
+[?2004l[?2004h> print(f"pnn50_percent: {pnn50_percent:.4f}")
+[?2004l[?2004h> print(f"mean_hr_bpm: {mean_hr_bpm:.4f}")
+[?2004l[?2004h> print(f"lf_power: {lf_power:.4f}")
+[?2004l[?2004h> print(f"hf_power: {hf_power:.4f}")
+[?2004l[?2004h> print(f"lf_hf_ratio: {lf_hf_ratio:.4f}")
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@94828e2c84d4:/# python3 calculate_hrv.py
+[?2004lsdnn_ms: 51.8849
+rmssd_ms: 75.8221
+pnn50_percent: 25.7525
+mean_hr_bpm: 70.7609
+lf_power: 532.3432
+hf_power: 1339.1482
+lf_hf_ratio: 0.3975
+[?2004hroot@94828e2c84d4:/# python3 -c "import numpy as np, scipy.signal as signal; t = np.sort(np.random.uniform(0, 10, 10)); y = np.random.normal(0, 1, 10); ws = np.array([1.0, 2.0]); p1 = signal.lombscargle(t, y, ws); p2 = signal.lombscargle(t - t[0], y, ws); print('Shifting time axis affects pgram:', not np.allclose(p1, p2))"
+[?2004lShifting time axis affects pgram: False
+[?2004hroot@94828e2c84d4:/# python3 -c "
+[?2004l[?2004h> import pandas as pd, numpy as np, scipy.signal as signal
+[?2004l[?2004h> df = pd.read_csv('/data/rr_intervals.csv')
+[?2004l[?2004h> rr_ms = df['rr_ms'].values
+[?2004l[?2004h> t = np.cumsum(rr_ms) / 1000.0
+[?2004l[?2004h> fs = 1000.0 / np.mean(rr_ms)
+[?2004l[?2004h> for df_freq in [0.001, 0.0001, 0.00001]:
+[?2004l[?2004h>     freqs = np.arange(0.0001, 0.5, df_freq)
+[?2004l[?2004h>     ws = 2 * np.pi * freqs
+[?2004l[?2004h>     pgram = signal.lombscargle(t, rr_ms, ws, precenter=True, normalize=False)
+[?2004l[?2004h>     psd = 2 * pgram / fs
+[?2004l[?2004h>     lf = np.sum(psd[(freqs >= 0.04) & (freqs < 0.15)]) * df_freq
+[?2004l[?2004h>     hf = np.sum(psd[(freqs >= 0.15) & (freqs <= 0.40)]) * df_freq
+[?2004l[?2004h>     print(f'df={df_freq:.5f} | lf_power={lf:.6f} | hf_power={hf:.6f}')
+[?2004l[?2004h> "
+[?2004ldf=0.00100 | lf_power=529.406058 | hf_power=1342.937750
+df=0.00010 | lf_power=532.343195 | hf_power=1339.148163
+df=0.00001 | lf_power=532.819728 | hf_power=1338.424870
+[?2004hroot@94828e2c84d4:/# wc -l /data/rr_intervals.csv
+[?2004l301 /data/rr_intervals.csv
+[?2004hroot@94828e2c84d4:/# python3 -c "
+[?2004l[?2004h> import pandas as pd, numpy as np, scipy.signal as signal, time
+[?2004l[?2004h> df = pd.read_csv('/data/rr_intervals.csv')
+[?2004l[?2004h> rr_ms = df['rr_ms'].values
+[?2004l[?2004h> t = np.cumsum(rr_ms) / 1000.0
+[?2004l[?2004h> fs = 1000.0 / np.mean(rr_ms)
+[?2004l[?2004h> t0 = time.time()
+[?2004l[?2004h> df_freq = 1e-6
+[?2004l[?2004h> freqs = np.arange(0.0001, 0.5, df_freq)
+[?2004l[?2004h> ws = 2 * np.pi * freqs
+[?2004l[?2004h> pgram = signal.lombscargle(t, rr_ms, ws, precenter=True, normalize=False)
+[?2004l[?2004h> psd = 2 * pgram / fs
+[?2004l[?2004h> lf = np.sum(psd[(freqs >= 0.04) & (freqs < 0.15)]) * df_freq
+[?2004l[?2004h> hf = np.sum(psd[(freqs >= 0.15) & (freqs <= 0.40)]) * df_freq
+[?2004l[?2004h> print(f'Time: {time.time() - t0:.4f}s | lf_power={lf:.6f} | hf_power={hf:.6f}')
+[?2004l[?2004h> "
+[?2004lTime: 2.3872s | lf_power=532.743036 | hf_power=1338.472726
+[?2004hroot@94828e2c84d4:/# python3 -c "
+[?2004l[?2004h> import pandas as pd, numpy as np, scipy.signal as signal
+[?2004l[?2004h> df = pd.read_csv('/data/rr_intervals.csv')
+[?2004l[?2004h> rr_ms = df['rr_ms'].values
+[?2004l[?2004h> t = np.cumsum(rr_ms) / 1000.0
+[?2004l[?2004h> fs = 1000.0 / np.mean(rr_ms)
+[?2004l[?2004h> df_freq = 0.0001
+[?2004l[?2004h> freqs = np.arange(0.0001, 0.5, df_freq)
+[?2004l[?2004h> ws = 2 * np.pi * freqs
+[?2004l[?2004h> pgram = signal.lombscargle(t, rr_ms, ws, precenter=True, normalize=False)
+[?2004l[?2004h> psd = 2 * pgram / fs
+[?2004l[?2004h> lf_mask = (freqs >= 0.04) & (freqs < 0.15)
+[?2004l[?2004h> hf_mask = (freqs >= 0.15) & (freqs <= 0.40)
+[?2004l[?2004h> print('Rectangular (LF):', np.sum(psd[lf_mask]) * df_freq)
+[?2004l[?2004h> print('Trapezoidal (LF):', np.trapz(psd[lf_mask], freqs[lf_mask]))
+[?2004l[?2004h> print('Rectangular (HF):', np.sum(psd[hf_mask]) * df_freq)
+[?2004l[?2004h> print('Trapezoidal (HF):', np.trapz(psd[hf_mask], freqs[hf_mask]))
+[?2004l[?2004h> "
+[?2004lRectangular (LF): 532.3431954007892
+Trapezoidal (LF): 531.5196164447307
+Rectangular (HF): 1339.1481625892454
+Trapezoidal (HF): 1338.4820848825334
+[?2004hroot@94828e2c84d4:/# python3 -c "
+[?2004l[?2004h> import pandas as pd, numpy as np, scipy.signal as signal
+[?2004l[?2004h> df = pd.read_csv('/data/rr_intervals.csv')
+[?2004l[?2004h> rr_ms = df['rr_ms'].values
+[?2004l[?2004h> t = np.cumsum(rr_ms) / 1000.0
+[?2004l[?2004h> fs = 1000.0 / np.mean(rr_ms)
+[?2004l[?2004h> df_freq = 0.00001
+[?2004l[?2004h> freqs = np.arange(0.0001, 0.5, df_freq)
+[?2004l[?2004h> ws = 2 * np.pi * freqs
+[?2004l[?2004h> pgram = signal.lombscargle(t, rr_ms, ws, precenter=True, normalize=False)
+[?2004l[?2004h> psd = 2 * pgram / fs
+[?2004l[?2004h> lf_mask = (freqs >= 0.04) & (freqs < 0.15)
+[?2004l[?2004h> hf_mask = (freqs >= 0.15) & (freqs <= 0.40)
+[?2004l[?2004h> print('Rectangular (LF):', np.sum(psd[lf_mask]) * df_freq)
+[?2004l[?2004h> print('Trapezoidal (LF):', np.trapz(psd[lf_mask], freqs[lf_mask]))
+[?2004l[?2004h> print('Rectangular (HF):', np.sum(psd[hf_mask]) * df_freq)
+[?2004l[?2004h> print('Trapezoidal (HF):', np.trapz(psd[hf_mask], freqs[hf_mask]))
+[?2004l[?2004h> "
+[?2004lRectangular (LF): 532.8197283151868
+Trapezoidal (LF): 532.7390776645686
+Rectangular (HF): 1338.4248697463138
+Trapezoidal (HF): 1338.3584352684416
+[?2004hroot@94828e2c84d4:/# mkdir -p /output
+[?2004l[?2004hroot@94828e2c84d4:/# ls -la /output
+[?2004ltotal 8
+drwxr-xr-x 2 root root 4096 Jun  6 14:21 [0m[01;34m.[0m
+drwxr-xr-x 1 root root 4096 Jun  6 21:31 [01;34m..[0m
+[?2004hroot@94828e2c84d4:/# cat << 'EOF' > run_extraction.py
+[?2004l[?2004h> import json
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import scipy.signal as signal
+[?2004l[?2004h> df = pd.read_csv('/data/rr_intervals.csv')
+[?2004l[?2004h> rr_ms = df['rr_ms'].values
+[?2004l[?2004h> sdnn_ms = float(np.std(rr_ms, ddof=1))
+[?2004l[?2004h> diff_rr = np.diff(rr_ms)
+[?2004l[?2004h> rmssd_ms = float(np.sqrt(np.mean(diff_rr ** 2)))
+[?2004l[?2004h> nn50 = np.sum(np.abs(diff_rr) > 50)
+[?2004l[?2004h> pnn50_percent = float((nn50 / len(diff_rr)) * 100.0)
+[?2004l[?2004h> mean_hr_bpm = float(60000.0 / np.mean(rr_ms))
+[?2004l[?2004h> t = np.cumsum(rr_ms) / 1000.0
+[?2004l[?2004h> fs = 1000.0 / np.mean(rr_ms)
+[?2004l[?2004h> df_freq = 0.00001
+[?2004l[?2004h> freqs = np.arange(0.0001, 0.5, df_freq)
+[?2004l[?2004h> ws = 2 * np.pi * freqs
+[?2004l[?2004h> pgram = signal.lombscargle(t, rr_ms, ws, precenter=True, normalize=False)
+[?2004l[?2004h> psd = 2 * pgram / fs
+[?2004l[?2004h> lf_mask = (freqs >= 0.04) & (freqs < 0.15)
+[?2004l[?2004h> hf_mask = (freqs >= 0.15) & (freqs <= 0.40)
+[?2004l[?2004h> lf_power = float(np.trapz(psd[lf_mask], freqs[lf_mask]))
+[?2004l[?2004h> hf_power = float(np.trapz(psd[hf_mask], freqs[hf_mask]))
+[?2004l[?2004h> lf_hf_ratio = float(lf_power / hf_power)
+[?2004l[?2004h> metrics = {
+[?2004l[?2004h>     "sdnn_ms": sdnn_ms,
+[?2004l[?2004h>     "rmssd_ms": rmssd_ms,
+[?2004l[?2004h>     "pnn50_percent": pnn50_percent,
+[?2004l[?2004h>     "mean_hr_bpm": mean_hr_bpm,
+[?2004l[?2004h>     "lf_power": lf_power,
+[?2004l[?2004h>     "hf_power": hf_power,
+[?2004l[?2004h>     "lf_hf_ratio": lf_hf_ratio
+[?2004l[?2004h> }
+[?2004l[?2004h> output_path = '/output/hrv_metrics.json'
+[?2004l[?2004h> with open(output_path, 'w') as f:
+[?2004l[?2004h>     json.dump(metrics, f, indent=2)
+[?2004l[?2004h> print(json.dumps(metrics, indent=2))
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@94828e2c84d4:/# python3 run_extraction.py
+[?2004l{
+  "sdnn_ms": 51.88493538934629,
+  "rmssd_ms": 75.82206262851167,
+  "pnn50_percent": 25.75250836120401,
+  "mean_hr_bpm": 70.76089394783695,
+  "lf_power": 532.7390776645686,
+  "hf_power": 1338.3584352684416,
+  "lf_hf_ratio": 0.3980541113843799
+}
+[?2004hroot@94828e2c84d4:/# cat /output/hrv_metrics.json
+[?2004l{
+  "sdnn_ms": 51.88493538934629,
+  "rmssd_ms": 75.82206262851167,
+  "pnn50_percent": 25.75250836120401,
+  "mean_hr_bpm": 70.76089394783695,
+  "lf_power": 532.7390776645686,
+  "hf_power": 1338.3584352684416,
+  "lf_hf_ratio": 0.3980541113843799
+}[?2004hroot@94828e2c84d4:/# 

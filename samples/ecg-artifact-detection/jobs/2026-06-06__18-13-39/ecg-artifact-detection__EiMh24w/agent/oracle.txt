@@ -1,0 +1,2 @@
+Detected 7 artifact segment(s)
+Total artifact duration: 18.78s

@@ -1,0 +1,124 @@
+{
+    "id": "d7903417-f1a5-4983-bf76-d1f4f7bd670e",
+    "task_name": "ecg-artifact-detection",
+    "trial_name": "ecg-artifact-detection__JVgzC2b",
+    "trial_uri": "file:///Users/aayushimallik/Desktop/biomedical-ds-eval/samples/ecg-artifact-detection/jobs/2026-06-06__18-16-25/ecg-artifact-detection__JVgzC2b",
+    "task_id": {
+        "path": "."
+    },
+    "source": null,
+    "task_checksum": "b162fcca8fd461d8328b4d0eced4f112cd69f5282404a8f91295961e4a5088df",
+    "config": {
+        "task": {
+            "path": ".",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "ecg-artifact-detection__JVgzC2b",
+        "trials_dir": "jobs/2026-06-06__18-16-25",
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "terminus-2",
+            "import_path": null,
+            "model_name": "gemini/gemini-3.5-flash",
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "env": {},
+            "mcp_servers": []
+        },
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "env": {},
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "env": {},
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "job_id": "e526739a-1a27-42c9-8fa1-1f7bd72cc83a"
+    },
+    "agent_info": {
+        "name": "terminus-2",
+        "version": "2.0.0",
+        "model_info": {
+            "name": "gemini-3.5-flash",
+            "provider": "gemini"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 49932,
+        "n_cache_tokens": 4058,
+        "n_output_tokens": 4607,
+        "cost_usd": 0.1108827,
+        "rollout_details": [],
+        "metadata": {
+            "n_episodes": 8,
+            "api_request_times_msec": [
+                2783.525228500366,
+                1814.8810863494873,
+                5556.488037109375,
+                4971.508026123047,
+                6991.450071334839,
+                2090.601921081543,
+                1117.1879768371582,
+                1260.4470252990723
+            ],
+            "summarization_count": 0
+        }
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0
+        }
+    },
+    "exception_info": null,
+    "started_at": "2026-06-06T22:16:28.952090Z",
+    "finished_at": "2026-06-06T22:17:32.119400Z",
+    "environment_setup": {
+        "started_at": "2026-06-06T22:16:29.384170Z",
+        "finished_at": "2026-06-06T22:16:37.329268Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-06-06T22:16:37.329565Z",
+        "finished_at": "2026-06-06T22:16:47.504331Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-06-06T22:16:47.509201Z",
+        "finished_at": "2026-06-06T22:17:26.254157Z"
+    },
+    "verifier": {
+        "started_at": "2026-06-06T22:17:26.630540Z",
+        "finished_at": "2026-06-06T22:17:30.198036Z"
+    },
+    "step_results": null
+}

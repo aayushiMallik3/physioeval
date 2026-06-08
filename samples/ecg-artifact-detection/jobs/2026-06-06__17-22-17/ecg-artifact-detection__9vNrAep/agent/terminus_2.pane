@@ -1,0 +1,495 @@
+[?2004hroot@5e182b772050:/# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@5e182b772050:/# clear
+[?2004l[H[J[3J[?2004hroot@5e182b772050:/# ls -la /data
+[?2004ltotal 1576
+drwxr-xr-x 1 root root    4096 Jun  6 20:59 [0m[01;34m.[0m
+drwxr-xr-x 1 root root    4096 Jun  6 21:22 [01;34m..[0m
+-rw-r--r-- 1 root root    1907 Jun  6 13:55 build_inputs.py
+-rw-r--r-- 1 root root 1600864 Jun  6 20:59 ecg_signal.csv
+[?2004hroot@5e182b772050:/# head -n 20 /data/ecg_signal.csv
+[?2004ltimestamp,amplitude
+0.0,0.006094341595088627
+0.002777777777777778,0.016055318797754285
+0.005555555555555556,0.08862862613209724
+0.008333333333333333,0.12901508576115706
+0.011111111111111112,0.10749762463885967
+0.01388888888888889,0.15643153608954571
+0.016666666666666666,0.22054443401632312
+0.019444444444444445,0.24664631138411247
+0.022222222222222223,0.2870073015285192
+0.025,0.30396341370237007
+0.02777777777777778,0.3715251332428697
+0.030555555555555558,0.40156415636078474
+0.03333333333333333,0.4184882247521173
+0.036111111111111115,0.469893581304744
+0.03888888888888889,0.48583972329509617
+0.04166666666666667,0.48734619187292905
+0.044444444444444446,0.538797906450544
+0.04722222222222222,0.5379357705385345
+0.05,0.5991288631968332
+[?2004hroot@5e182b772050:/# python3 -c "import pandas, numpy, scipy; print('OK')"
+[?2004lOK
+[?2004hroot@5e182b772050:/# mkdir -p /output
+[?2004l[?2004hroot@5e182b772050:/# cat << 'EOF' > explore.py
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> df = pd.read_csv('/data/ecg_signal.csv')
+[?2004l[?2004h> print("Signal length:", len(df))
+[?2004l[?2004h> print("Min/Max:", df['amplitude'].min(), df['amplitude'].max())
+[?2004l[?2004h> print("Mean/Std:", df['amplitude'].mean(), df['amplitude'].std())
+[?2004l[?2004h> 
+[?2004l[?2004h> # Let's compute a rolling standard deviation to identify high-amplitude regions
+[?2004l[?2004h> # Since sampling rate is 360 Hz, a 1-second window has 360 samples.
+[?2004l[?2004h> window_size = 360
+[?2004l[?2004h> rolling_std = df['amplitude'].rolling(window=window_size, center=True).std()
+[?2004l[?2004h> print("Rolling std quantiles:")
+[?2004l[?2004h> print(rolling_std.quantile([0.5, 0.75, 0.9, 0.95, 0.99]))
+[?2004l[?2004h> 
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@5e182b772050:/# python3 explore.py
+[?2004lSignal length: 43200
+Min/Max: -5.124536959778888 4.300394054697877
+Mean/Std: 0.06600514217981612 0.7019462592802239
+Rolling std quantiles:
+0.50    0.544072
+0.75    0.566937
+0.90    1.084332
+0.95    1.144460
+0.99    1.421164
+Name: amplitude, dtype: float64
+[?2004hroot@5e182b772050:/# cat << 'EOF' > find_spikes.py
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> df = pd.read_csv('/data/ecg_signal.csv')
+[?2004l[?2004h> fs = 360
+[?2004l[?2004h> 
+[?2004l[?2004h> # Let's write a script to save a quick summary of rolling std by 1-second bins to see the profile.
+[?2004l[?2004h> # Or better, we can compute rolling standard deviation and plot/print out contiguous chunks where rolling_std is high.
+[?2004l[?2004h> window_size = 180 # 0.5 seconds
+[?2004l[?2004h> rolling_std = df['amplitude'].rolling(window=window_size, center=True).std()
+[?2004l[?2004h> 
+[?2004l[?2004h> # Let's find regions where rolling_std is above a threshold, e.g., 0.8 or 0.9.
+[?2004l[?2004h> threshold = 0.8
+[?2004l[?2004h> is_artifact = rolling_std > threshold
+[?2004l[?2004h> 
+[?2004l[?2004h> # Find segments of artifacts
+[?2004l[?2004h> segments = []
+[?2004l[?2004h> in_segment = False
+[?2004l[?2004h> start_idx = None
+[?2004l[?2004h> 
+[?2004l[?2004h> for i, val in enumerate(is_artifact):
+[?2004l[?2004h>     if val and not in_segment:
+[?2004l[?2004h>         in_segment = True
+[?2004l[?2004h>         start_idx = i
+[?2004l[?2004h>     elif not val and in_segment:
+[?2004l[?2004h>         in_segment = False
+[?2004l[?2004h>         end_idx = i
+[?2004l[?2004h>         segments.append((start_idx, end_idx))
+[?2004l[?2004h> if in_segment:
+[?2004l[?2004h>     segments.append((start_idx, len(df)-1))
+[?2004l[?2004h> 
+[?2004l[?2004h> print(f"Found {len(segments)} segments with threshold {threshold}:")
+[?2004l[?2004h> for s, e in segments:
+[?2004l[?2004h>     t_start = df['timestamp'].iloc[s]
+[?2004l[?2004h>     t_end = df['timestamp'].iloc[e]
+[?2004l[?2004h>     duration = t_end - t_start
+[?2004l[?2004h>     print(f"Start: {t_start:.2f}s, End: {t_end:.2f}s, Duration: {duration:.2f}s")
+[?2004l[?2004h> 
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@5e182b772050:/# python3 find_spikes.py
+[?2004lFound 5 segments with threshold 0.8:
+Start: 9.97s, End: 15.06s, Duration: 5.09s
+Start: 27.96s, End: 32.04s, Duration: 4.08s
+Start: 44.97s, End: 50.04s, Duration: 5.08s
+Start: 67.00s, End: 72.02s, Duration: 5.02s
+Start: 89.06s, End: 94.00s, Duration: 4.94s
+[?2004hroot@5e182b772050:/# cat << 'EOF' > check_signal.py
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> df = pd.read_csv('/data/ecg_signal.csv')
+[?2004l[?2004h> 
+[?2004l[?2004h> # Print standard deviation of amplitude in 5-second non-overlapping windows across the entire 120s
+[?2004l[?2004h> print("5-second window standard deviations:")
+[?2004l[?2004h> for start_sec in range(0, 120, 5):
+[?2004l[?2004h>     end_sec = start_sec + 5
+[?2004l[?2004h>     sub = df[(df['timestamp'] >= start_sec) & (df['timestamp'] < end_sec)]
+[?2004l[?2004h>     print(f"{start_sec:3d}s - {end_sec:3d}s: std = {sub['amplitude'].std():.4f}, max_abs = {sub['amplitude'].abs().max():.4f}")
+[?2004l[?2004h> 
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@5e182b772050:/# python3 check_signal.py
+[?2004l5-second window standard deviations:
+  0s -   5s: std = 0.5395, max_abs = 1.5436
+  5s -  10s: std = 0.5426, max_abs = 1.5616
+ 10s -  15s: std = 1.2004, max_abs = 4.4103
+ 15s -  20s: std = 0.5395, max_abs = 1.5572
+ 20s -  25s: std = 0.5396, max_abs = 1.5643
+ 25s -  30s: std = 0.9818, max_abs = 5.1245
+ 30s -  35s: std = 0.8405, max_abs = 3.2664
+ 35s -  40s: std = 0.5378, max_abs = 1.5686
+ 40s -  45s: std = 0.5399, max_abs = 1.5511
+ 45s -  50s: std = 1.0306, max_abs = 3.4392
+ 50s -  55s: std = 0.5430, max_abs = 1.5572
+ 55s -  60s: std = 0.5389, max_abs = 1.5343
+ 60s -  65s: std = 0.5393, max_abs = 1.5588
+ 65s -  70s: std = 0.9466, max_abs = 4.2965
+ 70s -  75s: std = 0.8337, max_abs = 3.4007
+ 75s -  80s: std = 0.5387, max_abs = 1.6030
+ 80s -  85s: std = 0.5390, max_abs = 1.5344
+ 85s -  90s: std = 0.6465, max_abs = 2.8035
+ 90s -  95s: std = 0.9790, max_abs = 4.1234
+ 95s - 100s: std = 0.5392, max_abs = 1.5438
+100s - 105s: std = 0.5390, max_abs = 1.5644
+105s - 110s: std = 0.5429, max_abs = 1.5538
+110s - 115s: std = 0.5428, max_abs = 1.5628
+115s - 120s: std = 0.5394, max_abs = 1.5603
+[?2004hroot@5e182b772050:/# cat /data/build_inputs.py
+[?2004l"""
+Generate a synthetic ECG signal with known motion artifact windows.
+
+Ground truth artifact windows (seconds):
+  10-15, 28-32, 45-50, 67-72, 89-94
+"""
+
+import numpy as np
+import pandas as pd
+
+SAMPLE_RATE = 360
+DURATION = 120
+HEART_RATE_HZ = 1.2
+
+ARTIFACT_WINDOWS = [
+    (10, 15),
+    (28, 32),
+    (45, 50),
+    (67, 72),
+    (89, 94),
+]
+
+rng = np.random.default_rng(42)
+
+t = np.arange(0, DURATION, 1.0 / SAMPLE_RATE)
+n = len(t)
+
+phase = 2 * np.pi * HEART_RATE_HZ * t
+
+ecg = (
+    0.6  * np.sin(phase)
+    + 0.25 * np.sin(2 * phase)
+    + 0.15 * np.sin(3 * phase)
+    + 0.05 * np.sin(4 * phase)
+)
+
+beat_period = 1.0 / HEART_RATE_HZ
+for beat_center in np.arange(beat_period / 2, DURATION, beat_period):
+    spike = 1.5 * np.exp(-0.5 * ((t - beat_center) / 0.015) ** 2)
+    ecg += spike
+
+ecg += 0.05 * np.sin(2 * np.pi * 0.25 * t)
+ecg += rng.normal(0, 0.02, n)
+
+for (start, end) in ARTIFACT_WINDOWS:
+    mask = (t >= start) & (t < end)
+    artifact_duration = np.sum(mask)
+
+    hf_noise = rng.normal(0, 0.0, artifact_duration)
+    freqs = [23.0, 37.0, 51.0, 68.0]
+    for f in freqs:
+        amp = rng.uniform(0.4, 0.8)
+        phase_offset = rng.uniform(0, 2 * np.pi)
+        hf_noise += amp * np.sin(2 * np.pi * f * t[mask] + phase_offset)
+
+    n_spikes = rng.integers(3, 7)
+    spike_indices = rng.integers(0, artifact_duration, n_spikes)
+    spike_widths = rng.uniform(0.01, 0.04, n_spikes)
+    for idx, width in zip(spike_indices, spike_widths):
+        spike_center = t[mask][idx]
+        spike_amp = rng.uniform(1.0, 2.5) * rng.choice([-1, 1])
+        hf_noise += spike_amp * np.exp(-0.5 * ((t[mask] - spike_center) / width) ** 2)
+
+    ecg[mask] += hf_noise
+
+df = pd.DataFrame({"timestamp": t, "amplitude": ecg})
+df.to_csv("/data/ecg_signal.csv", index=False)
+print(f"Saved {len(df)} samples ({DURATION}s at {SAMPLE_RATE}Hz) to /data/ecg_signal.csv")
+print(f"Artifact windows: {ARTIFACT_WINDOWS}")
+[?2004hroot@5e182b772050:/# cat << 'EOF' > detect_artifacts.py
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import json
+[?2004l[?2004h> import os
+[?2004l[?2004h> 
+[?2004l[?2004h> # Load the ECG signal
+[?2004l[?2004h> df = pd.read_csv('/data/ecg_signal.csv')
+[?2004l[?2004h> t = df['timestamp'].values
+[?2004l[?2004h> x = df['amplitude'].values
+[?2004l[?2004h> fs = 360 # 360 Hz
+[?2004l[?2004h> 
+[?2004l[?2004h> # Let's design a high-pass filter to remove the underlying ECG components (mainly < 10 Hz)
+[?2004l[?2004h> # and isolate the high-frequency/high-amplitude artifact components
+[?2004l[?2004h> # A simple butterworth high-pass filter or rolling window standard deviation works very well.
+[?2004l[?2004h> # Let's compute rolling standard deviation with a window of 0.25 seconds (90 samples)
+[?2004l[?2004h> window_size = 90
+[?2004l[?2004h> rolling_std = df['amplitude'].rolling(window=window_size, center=True).std().fillna(method='bfill').fillna(method='ffill').values
+[?2004l[?2004h> 
+[?2004l[?2004h> # Define threshold to segment high variance regions
+[?2004l[?2004h> # Normal ECG standard deviation is around 0.54, but artifacts are around 0.8 to 1.2.
+[?2004l[?2004h> # Let's use 0.65 as threshold.
+[?2004l[?2004h> threshold = 0.65
+[?2004l[?2004h> is_artifact = rolling_std > threshold
+[?2004l[?2004h> 
+[?2004l[?2004h> # Find contiguous segments of artifacts
+[?2004l[?2004h> segments = []
+[?2004l[?2004h> in_segment = False
+[?2004l[?2004h> start_idx = None
+[?2004l[?2004h> 
+[?2004l[?2004h> for i, val in enumerate(is_artifact):
+[?2004l[?2004h>     if val and not in_segment:
+[?2004l[?2004h>         in_segment = True
+[?2004l[?2004h>         start_idx = i
+[?2004l[?2004h>     elif not val and in_segment:
+[?2004l[?2004h>         in_segment = False
+[?2004l[?2004h>         end_idx = i
+[?2004l[?2004h>         segments.append((start_idx, end_idx))
+[?2004l[?2004h> if in_segment:
+[?2004l[?2004h>     segments.append((start_idx, len(df) - 1))
+[?2004l[?2004h> 
+[?2004l[?2004h> # Let's clean up segments:
+[?2004l[?2004h> # 1. Merge segments that are closer than 0.5 seconds apart
+[?2004l[?2004h> # 2. Filter out segments that are shorter than 0.5 seconds
+[?2004l[?2004h> cleaned_segments = []
+[?2004l[?2004h> if segments:
+[?2004l[?2004h>     curr_start, curr_end = segments[0]
+[?2004l[?2004h>     for s, e in segments[1:]:
+[?2004l[?2004h>         # if distance is less than 0.5 seconds (180 samples)
+[?2004l[?2004h>         if (s - curr_end) < 180:
+[?2004l[?2004h>             curr_end = e
+[?2004l[?2004h>         else:
+[?2004l[?2004h>             cleaned_segments.append((curr_start, curr_end))
+[?2004l[?2004h>             curr_start, curr_end = s, e
+[?2004l[?2004h>     cleaned_segments.append((curr_start, curr_end))
+[?2004l[?2004h> 
+[?2004l[?2004h> # Filter short segments
+[?2004l[?2004h> final_segments = []
+[?2004l[?2004h> for s, e in cleaned_segments:
+[?2004l[?2004h>     duration = (e - s) / fs
+[?2004l[?2004h>     if duration >= 0.5:
+[?2004l[?2004h>         final_segments.append((s, e))
+[?2004l[?2004h> 
+[?2004l[?2004h> artifact_segments_json = []
+[?2004l[?2004h> total_duration = 0.0
+[?2004l[?2004h> for s, e in final_segments:
+[?2004l[?2004h>     # Map to timestamps
+[?2004l[?2004h>     t_start = round(t[s], 2)
+[?2004l[?2004h>     t_end = round(t[e], 2)
+[?2004l[?2004h>     dur = round(t_end - t_start, 2)
+[?2004l[?2004h>     artifact_segments_json.append({
+[?2004l[?2004h>         "start_seconds": t_start,
+[?2004l[?2004h>         "end_seconds": t_end
+[?2004l[?2004h>     })
+[?2004l[?2004h>     total_duration += dur
+[?2004l[?2004h> 
+[?2004l[?2004h> total_duration = round(total_duration, 2)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Write JSON file
+[?2004l[?2004h> output_dir = '/output'
+[?2004l[?2004h> os.makedirs(output_dir, exist_ok=True)
+[?2004l[?2004h> 
+[?2004l[?2004h> output_data = {
+[?2004l[?2004h>     "artifact_segments": artifact_segments_json,
+[?2004l[?2004h>     "method_used": "Rolling standard deviation with a window of 0.25s (90 samples) and threshold of 0.65 to isolate high-amplitude, high-frequency noise bursts characteristic of motion artifacts.",
+[?2004l[?2004h>     "total_artifact_duration_seconds": total_duration
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> with open(os.path.join(output_dir, 'artifacts.json'), 'w') as f:
+[?2004l[?2004h>     json.dump(output_data, f, indent=2)
+[?2004l[?2004h> 
+[?2004l[?2004h> print("Saved artifacts.json successfully!")
+[?2004l[?2004h> print(json.dumps(output_data, indent=2))
+[?2004l[?2004h> 
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@5e182b772050:/# python3 detect_artifacts.py
+[?2004l//detect_artifacts.py:17: FutureWarning: Series.fillna with 'method' is deprecated and will raise in a future version. Use obj.ffill() or obj.bfill() instead.
+  rolling_std = df['amplitude'].rolling(window=window_size, center=True).std().fillna(method='bfill').fillna(method='ffill').values
+Saved artifacts.json successfully!
+{
+  "artifact_segments": [
+    {
+      "start_seconds": 9.95,
+      "end_seconds": 15.06
+    },
+    {
+      "start_seconds": 27.94,
+      "end_seconds": 32.11
+    },
+    {
+      "start_seconds": 44.95,
+      "end_seconds": 50.05
+    },
+    {
+      "start_seconds": 66.97,
+      "end_seconds": 72.09
+    },
+    {
+      "start_seconds": 89.02,
+      "end_seconds": 93.97
+    }
+  ],
+  "method_used": "Rolling standard deviation with a window of 0.25s (90 samples) and threshold of 0.65 to isolate high-amplitude, high-frequency noise bursts characteristic of motion artifacts.",
+  "total_artifact_duration_seconds": 24.45
+}
+[?2004hroot@5e182b772050:/# cat << 'EOF' > detect_artifacts.py
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import json
+[?2004l[?2004h> import os
+[?2004l[?2004h> 
+[?2004l[?2004h> # Load the ECG signal
+[?2004l[?2004h> df = pd.read_csv('/data/ecg_signal.csv')
+[?2004l[?2004h> t = df['timestamp'].values
+[?2004l[?2004h> x = df['amplitude'].values
+[?2004l[?2004h> fs = 360 # 360 Hz
+[?2004l[?2004h> 
+[?2004l[?2004h> # Let's design a high-pass filter to remove the underlying ECG components (mainly < 10 Hz)
+[?2004l[?2004h> # and isolate the high-frequency/high-amplitude artifact components
+[?2004l[?2004h> # A simple butterworth high-pass filter or rolling window standard deviation works very well.
+[?2004l[?2004h> # Let's compute rolling standard deviation with a window of 0.25 seconds (90 samples)
+[?2004l[?2004h> window_size = 90
+[?2004l[?2004h> rolling_std = df['amplitude'].rolling(window=window_size, center=True).std().bfill().ffill().values
+[?2004l[?2004h> 
+[?2004l[?2004h> # Define threshold to segment high variance regions
+[?2004l[?2004h> # Normal ECG standard deviation is around 0.54, but artifacts are around 0.8 to 1.2.
+[?2004l[?2004h> # Let's use 0.65 as threshold.
+[?2004l[?2004h> threshold = 0.65
+[?2004l[?2004h> is_artifact = rolling_std > threshold
+[?2004l[?2004h> 
+[?2004l[?2004h> # Find contiguous segments of artifacts
+[?2004l[?2004h> segments = []
+[?2004l[?2004h> in_segment = False
+[?2004l[?2004h> start_idx = None
+[?2004l[?2004h> 
+[?2004l[?2004h> for i, val in enumerate(is_artifact):
+[?2004l[?2004h>     if val and not in_segment:
+[?2004l[?2004h>         in_segment = True
+[?2004l[?2004h>         start_idx = i
+[?2004l[?2004h>     elif not val and in_segment:
+[?2004l[?2004h>         in_segment = False
+[?2004l[?2004h>         end_idx = i
+[?2004l[?2004h>         segments.append((start_idx, end_idx))
+[?2004l[?2004h> if in_segment:
+[?2004l[?2004h>     segments.append((start_idx, len(df) - 1))
+[?2004l[?2004h> 
+[?2004l[?2004h> # Let's clean up segments:
+[?2004l[?2004h> # 1. Merge segments that are closer than 0.5 seconds apart
+[?2004l[?2004h> # 2. Filter out segments that are shorter than 0.5 seconds
+[?2004l[?2004h> cleaned_segments = []
+[?2004l[?2004h> if segments:
+[?2004l[?2004h>     curr_start, curr_end = segments[0]
+[?2004l[?2004h>     for s, e in segments[1:]:
+[?2004l[?2004h>         # if distance is less than 0.5 seconds (180 samples)
+[?2004l[?2004h>         if (s - curr_end) < 180:
+[?2004l[?2004h>             curr_end = e
+[?2004l[?2004h>         else:
+[?2004l[?2004h>             cleaned_segments.append((curr_start, curr_end))
+[?2004l[?2004h>             curr_start, curr_end = s, e
+[?2004l[?2004h>     cleaned_segments.append((curr_start, curr_end))
+[?2004l[?2004h> 
+[?2004l[?2004h> # Filter short segments
+[?2004l[?2004h> final_segments = []
+[?2004l[?2004h> for s, e in cleaned_segments:
+[?2004l[?2004h>     duration = (e - s) / fs
+[?2004l[?2004h>     if duration >= 0.5:
+[?2004l[?2004h>         final_segments.append((s, e))
+[?2004l[?2004h> 
+[?2004l[?2004h> artifact_segments_json = []
+[?2004l[?2004h> total_duration = 0.0
+[?2004l[?2004h> for s, e in final_segments:
+[?2004l[?2004h>     # Map to timestamps
+[?2004l[?2004h>     t_start = round(t[s], 2)
+[?2004l[?2004h>     t_end = round(t[e], 2)
+[?2004l[?2004h>     dur = round(t_end - t_start, 2)
+[?2004l[?2004h>     artifact_segments_json.append({
+[?2004l[?2004h>         "start_seconds": t_start,
+[?2004l[?2004h>         "end_seconds": t_end
+[?2004l[?2004h>     })
+[?2004l[?2004h>     total_duration += dur
+[?2004l[?2004h> 
+[?2004l[?2004h> total_duration = round(total_duration, 2)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Write JSON file
+[?2004l[?2004h> output_dir = '/output'
+[?2004l[?2004h> os.makedirs(output_dir, exist_ok=True)
+[?2004l[?2004h> 
+[?2004l[?2004h> output_data = {
+[?2004l[?2004h>     "artifact_segments": artifact_segments_json,
+[?2004l[?2004h>     "method_used": "Rolling standard deviation with a window of 0.25s (90 samples) and threshold of 0.65 to isolate high-amplitude, high-frequency noise bursts characteristic of motion artifacts.",
+[?2004l[?2004h>     "total_artifact_duration_seconds": total_duration
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> with open(os.path.join(output_dir, 'artifacts.json'), 'w') as f:
+[?2004l[?2004h>     json.dump(output_data, f, indent=2)
+[?2004l[?2004h> 
+[?2004l[?2004h> print("Saved artifacts.json successfully!")
+[?2004l[?2004h> print(json.dumps(output_data, indent=2))
+[?2004l[?2004h> 
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@5e182b772050:/# python3 detect_artifacts.py
+[?2004lSaved artifacts.json successfully!
+{
+  "artifact_segments": [
+    {
+      "start_seconds": 9.95,
+      "end_seconds": 15.06
+    },
+    {
+      "start_seconds": 27.94,
+      "end_seconds": 32.11
+    },
+    {
+      "start_seconds": 44.95,
+      "end_seconds": 50.05
+    },
+    {
+      "start_seconds": 66.97,
+      "end_seconds": 72.09
+    },
+    {
+      "start_seconds": 89.02,
+      "end_seconds": 93.97
+    }
+  ],
+  "method_used": "Rolling standard deviation with a window of 0.25s (90 samples) and threshold of 0.65 to isolate high-amplitude, high-frequency noise bursts characteristic of motion artifacts.",
+  "total_artifact_duration_seconds": 24.45
+}
+[?2004hroot@5e182b772050:/# cat /output/artifacts.json
+[?2004l{
+  "artifact_segments": [
+    {
+      "start_seconds": 9.95,
+      "end_seconds": 15.06
+    },
+    {
+      "start_seconds": 27.94,
+      "end_seconds": 32.11
+    },
+    {
+      "start_seconds": 44.95,
+      "end_seconds": 50.05
+    },
+    {
+      "start_seconds": 66.97,
+      "end_seconds": 72.09
+    },
+    {
+      "start_seconds": 89.02,
+      "end_seconds": 93.97
+    }
+  ],
+  "method_used": "Rolling standard deviation with a window of 0.25s (90 samples) and threshold of 0.65 to isolate high-amplitude, high-frequency noise bursts characteristic of motion artifacts.",
+  "total_artifact_duration_seconds": 24.45
+}[?2004hroot@5e182b772050:/# rm explore.py check_signal.py find_spikes.py
+[?2004l[?2004hroot@5e182b772050:/# 

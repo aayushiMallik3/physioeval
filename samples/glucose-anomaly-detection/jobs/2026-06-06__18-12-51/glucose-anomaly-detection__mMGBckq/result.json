@@ -1,0 +1,108 @@
+{
+    "id": "79a2efdc-6fb1-427e-98a5-70e342c74cca",
+    "task_name": "glucose-anomaly-detection",
+    "trial_name": "glucose-anomaly-detection__mMGBckq",
+    "trial_uri": "file:///Users/aayushimallik/Desktop/biomedical-ds-eval/samples/glucose-anomaly-detection/jobs/2026-06-06__18-12-51/glucose-anomaly-detection__mMGBckq",
+    "task_id": {
+        "path": "."
+    },
+    "source": null,
+    "task_checksum": "3fb20705f335c0b91021eab97c3ff3ef5213f4dd75348a6784573a49c1c7c0d5",
+    "config": {
+        "task": {
+            "path": ".",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "glucose-anomaly-detection__mMGBckq",
+        "trials_dir": "jobs/2026-06-06__18-12-51",
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "oracle",
+            "import_path": null,
+            "model_name": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "env": {},
+            "mcp_servers": []
+        },
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "env": {},
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "env": {},
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "job_id": "c1ff131e-7507-4dab-85ab-aaf8f3636848"
+    },
+    "agent_info": {
+        "name": "oracle",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "exception_info": null,
+    "started_at": "2026-06-06T22:12:53.691345Z",
+    "finished_at": "2026-06-06T22:13:28.190505Z",
+    "environment_setup": {
+        "started_at": "2026-06-06T22:12:54.017709Z",
+        "finished_at": "2026-06-06T22:12:56.822071Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-06-06T22:12:56.822389Z",
+        "finished_at": "2026-06-06T22:12:56.822653Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-06-06T22:12:56.823300Z",
+        "finished_at": "2026-06-06T22:12:58.815437Z"
+    },
+    "verifier": {
+        "started_at": "2026-06-06T22:12:59.173888Z",
+        "finished_at": "2026-06-06T22:13:24.961922Z"
+    },
+    "step_results": null
+}

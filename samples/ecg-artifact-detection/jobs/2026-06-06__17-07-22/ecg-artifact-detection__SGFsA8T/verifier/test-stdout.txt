@@ -1,0 +1,18 @@
+WARNING: Skipping /usr/lib/python3.12/dist-packages/asciinema-2.4.0.dist-info due to invalid metadata entry 'name'
+WARNING: Skipping /usr/lib/python3.12/dist-packages/asciinema-2.4.0.dist-info due to invalid metadata entry 'name'
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.0.3, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /tests
+collecting ... collected 6 items
+
+tests/test_outputs.py::test_file_exists PASSED                           [ 16%]
+tests/test_outputs.py::test_valid_json PASSED                            [ 33%]
+tests/test_outputs.py::test_artifact_segments_present PASSED             [ 50%]
+tests/test_outputs.py::test_segment_keys_and_ordering PASSED             [ 66%]
+tests/test_outputs.py::test_total_duration_matches PASSED                [ 83%]
+tests/test_outputs.py::test_ground_truth_coverage PASSED                 [100%]
+
+============================== 6 passed in 0.01s ===============================
+Reward: 0

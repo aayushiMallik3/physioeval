@@ -1,0 +1,60 @@
+Collecting pytest==8.4.1
+  Downloading pytest-8.4.1-py3-none-any.whl.metadata (7.7 kB)
+Requirement already satisfied: numpy in /usr/local/lib/python3.12/dist-packages (1.26.4)
+Requirement already satisfied: pandas in /usr/local/lib/python3.12/dist-packages (2.2.2)
+Requirement already satisfied: scipy in /usr/local/lib/python3.12/dist-packages (1.13.1)
+Collecting iniconfig>=1 (from pytest==8.4.1)
+  Downloading iniconfig-2.3.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting packaging>=20 (from pytest==8.4.1)
+  Downloading packaging-26.2-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy<2,>=1.5 (from pytest==8.4.1)
+  Downloading pluggy-1.6.0-py3-none-any.whl.metadata (4.8 kB)
+Collecting pygments>=2.7.2 (from pytest==8.4.1)
+  Downloading pygments-2.20.0-py3-none-any.whl.metadata (2.5 kB)
+Requirement already satisfied: python-dateutil>=2.8.2 in /usr/local/lib/python3.12/dist-packages (from pandas) (2.9.0.post0)
+Requirement already satisfied: pytz>=2020.1 in /usr/local/lib/python3.12/dist-packages (from pandas) (2026.2)
+Requirement already satisfied: tzdata>=2022.7 in /usr/local/lib/python3.12/dist-packages (from pandas) (2026.2)
+Requirement already satisfied: six>=1.5 in /usr/local/lib/python3.12/dist-packages (from python-dateutil>=2.8.2->pandas) (1.17.0)
+Downloading pytest-8.4.1-py3-none-any.whl (365 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 365.5/365.5 kB 699.7 kB/s eta 0:00:00
+Downloading iniconfig-2.3.0-py3-none-any.whl (7.5 kB)
+Downloading packaging-26.2-py3-none-any.whl (100 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100.2/100.2 kB 1.5 MB/s eta 0:00:00
+Downloading pluggy-1.6.0-py3-none-any.whl (20 kB)
+Downloading pygments-2.20.0-py3-none-any.whl (1.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 2.3 MB/s eta 0:00:00
+Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest
+Successfully installed iniconfig-2.3.0 packaging-26.2 pluggy-1.6.0 pygments-2.20.0 pytest-8.4.1
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /tests
+collecting ... collected 11 items
+
+tests/test_outputs.py::test_output_file_exists PASSED                    [  9%]
+tests/test_outputs.py::test_output_is_valid_json PASSED                  [ 18%]
+tests/test_outputs.py::test_all_required_keys_present PASSED             [ 27%]
+tests/test_outputs.py::test_all_values_are_numbers PASSED                [ 36%]
+tests/test_outputs.py::test_metric_within_tolerance[sdnn_ms] PASSED      [ 45%]
+tests/test_outputs.py::test_metric_within_tolerance[rmssd_ms] PASSED     [ 54%]
+tests/test_outputs.py::test_metric_within_tolerance[pnn50_percent] PASSED [ 63%]
+tests/test_outputs.py::test_metric_within_tolerance[mean_hr_bpm] PASSED  [ 72%]
+tests/test_outputs.py::test_metric_within_tolerance[lf_power] PASSED     [ 81%]
+tests/test_outputs.py::test_metric_within_tolerance[hf_power] PASSED     [ 90%]
+tests/test_outputs.py::test_metric_within_tolerance[lf_hf_ratio] PASSED  [100%]
+
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_outputs.py::test_output_file_exists
+PASSED tests/test_outputs.py::test_output_is_valid_json
+PASSED tests/test_outputs.py::test_all_required_keys_present
+PASSED tests/test_outputs.py::test_all_values_are_numbers
+PASSED tests/test_outputs.py::test_metric_within_tolerance[sdnn_ms]
+PASSED tests/test_outputs.py::test_metric_within_tolerance[rmssd_ms]
+PASSED tests/test_outputs.py::test_metric_within_tolerance[pnn50_percent]
+PASSED tests/test_outputs.py::test_metric_within_tolerance[mean_hr_bpm]
+PASSED tests/test_outputs.py::test_metric_within_tolerance[lf_power]
+PASSED tests/test_outputs.py::test_metric_within_tolerance[hf_power]
+PASSED tests/test_outputs.py::test_metric_within_tolerance[lf_hf_ratio]
+============================== 11 passed in 0.66s ==============================

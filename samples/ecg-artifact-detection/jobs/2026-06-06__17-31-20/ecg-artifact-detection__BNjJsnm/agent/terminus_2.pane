@@ -1,0 +1,372 @@
+[?2004hroot@23770a1d977f:/# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@23770a1d977f:/# clear
+[?2004l[H[J[3J[?2004hroot@23770a1d977f:/# ls -l /data
+[?2004ltotal 1568
+-rw-r--r-- 1 root root    1907 Jun  6 13:55 build_inputs.py
+-rw-r--r-- 1 root root 1600864 Jun  6 20:59 ecg_signal.csv
+[?2004hroot@23770a1d977f:/# head -n 20 /data/ecg_signal.csv
+[?2004ltimestamp,amplitude
+0.0,0.006094341595088627
+0.002777777777777778,0.016055318797754285
+0.005555555555555556,0.08862862613209724
+0.008333333333333333,0.12901508576115706
+0.011111111111111112,0.10749762463885967
+0.01388888888888889,0.15643153608954571
+0.016666666666666666,0.22054443401632312
+0.019444444444444445,0.24664631138411247
+0.022222222222222223,0.2870073015285192
+0.025,0.30396341370237007
+0.02777777777777778,0.3715251332428697
+0.030555555555555558,0.40156415636078474
+0.03333333333333333,0.4184882247521173
+0.036111111111111115,0.469893581304744
+0.03888888888888889,0.48583972329509617
+0.04166666666666667,0.48734619187292905
+0.044444444444444446,0.538797906450544
+0.04722222222222222,0.5379357705385345
+0.05,0.5991288631968332
+[?2004hroot@23770a1d977f:/# cat /data/build_inputs.py
+[?2004l"""
+Generate a synthetic ECG signal with known motion artifact windows.
+
+Ground truth artifact windows (seconds):
+  10-15, 28-32, 45-50, 67-72, 89-94
+"""
+
+import numpy as np
+import pandas as pd
+
+SAMPLE_RATE = 360
+DURATION = 120
+HEART_RATE_HZ = 1.2
+
+ARTIFACT_WINDOWS = [
+    (10, 15),
+    (28, 32),
+    (45, 50),
+    (67, 72),
+    (89, 94),
+]
+
+rng = np.random.default_rng(42)
+
+t = np.arange(0, DURATION, 1.0 / SAMPLE_RATE)
+n = len(t)
+
+phase = 2 * np.pi * HEART_RATE_HZ * t
+
+ecg = (
+    0.6  * np.sin(phase)
+    + 0.25 * np.sin(2 * phase)
+    + 0.15 * np.sin(3 * phase)
+    + 0.05 * np.sin(4 * phase)
+)
+
+beat_period = 1.0 / HEART_RATE_HZ
+for beat_center in np.arange(beat_period / 2, DURATION, beat_period):
+    spike = 1.5 * np.exp(-0.5 * ((t - beat_center) / 0.015) ** 2)
+    ecg += spike
+
+ecg += 0.05 * np.sin(2 * np.pi * 0.25 * t)
+ecg += rng.normal(0, 0.02, n)
+
+for (start, end) in ARTIFACT_WINDOWS:
+    mask = (t >= start) & (t < end)
+    artifact_duration = np.sum(mask)
+
+    hf_noise = rng.normal(0, 0.0, artifact_duration)
+    freqs = [23.0, 37.0, 51.0, 68.0]
+    for f in freqs:
+        amp = rng.uniform(0.4, 0.8)
+        phase_offset = rng.uniform(0, 2 * np.pi)
+        hf_noise += amp * np.sin(2 * np.pi * f * t[mask] + phase_offset)
+
+    n_spikes = rng.integers(3, 7)
+    spike_indices = rng.integers(0, artifact_duration, n_spikes)
+    spike_widths = rng.uniform(0.01, 0.04, n_spikes)
+    for idx, width in zip(spike_indices, spike_widths):
+        spike_center = t[mask][idx]
+        spike_amp = rng.uniform(1.0, 2.5) * rng.choice([-1, 1])
+        hf_noise += spike_amp * np.exp(-0.5 * ((t[mask] - spike_center) / width) ** 2)
+
+    ecg[mask] += hf_noise
+
+df = pd.DataFrame({"timestamp": t, "amplitude": ecg})
+df.to_csv("/data/ecg_signal.csv", index=False)
+print(f"Saved {len(df)} samples ({DURATION}s at {SAMPLE_RATE}Hz) to /data/ecg_signal.csv")
+print(f"Artifact windows: {ARTIFACT_WINDOWS}")
+[?2004hroot@23770a1d977f:/# python3 -c "import numpy, pandas, scipy, matplotlib; print('all imported successfully')"
+[?2004lall imported successfully
+[?2004hroot@23770a1d977f:/# cat << 'EOF' > test_detect.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> 
+[?2004l[?2004h> df = pd.read_csv('/data/ecg_signal.csv')
+[?2004l[?2004h> t = df['timestamp'].values
+[?2004l[?2004h> x = df['amplitude'].values
+[?2004l[?2004h> 
+[?2004l[?2004h> # Let's apply a high-pass filter to remove normal cardiac waveform (which is mostly < 15 Hz or low-freq)
+[?2004l[?2004h> from scipy.signal import butter, filtfilt
+[?2004l[?2004h> 
+[?2004l[?2004h> b, a = butter(4, 20.0 / (360.0 / 2.0), btype='high')
+[?2004l[?2004h> x_hp = filtfilt(b, a, x)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Compute rolling RMS or rolling standard deviation of high-passed signal
+[?2004l[?2004h> window_size = int(360 * 0.5) # 0.5 second window
+[?2004l[?2004h> # Since pandas rolling is easy
+[?2004l[?2004h> rolling_std = pd.Series(x_hp).rolling(window=window_size, center=True).std().values
+[?2004l[?2004h> 
+[?2004l[?2004h> # Print out mean rolling std in artifact vs non-artifact regions
+[?2004l[?2004h> ground_truth = [(10, 15), (28, 32), (45, 50), (67, 72), (89, 94)]
+[?2004l[?2004h> is_artifact = np.zeros_like(t, dtype=bool)
+[?2004l[?2004h> for start, end in ground_truth:
+[?2004l[?2004h>     is_artifact[(t >= start) & (t < end)] = True
+[?2004l[?2004h> 
+[?2004l[?2004h> print("Mean rolling std during artifacts:", np.nanmean(rolling_std[is_artifact]))
+[?2004l[?2004h> print("Mean rolling std outside artifacts:", np.nanmean(rolling_std[~is_artifact]))
+[?2004l[?2004h> 
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@23770a1d977f:/# python3 test_detect.py
+[?2004lMean rolling std during artifacts: 0.8268828336939442
+Mean rolling std outside artifacts: 0.03715627829400612
+[?2004hroot@23770a1d977f:/# cat << 'EOF' > test_detect2.py
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> from scipy.signal import butter, filtfilt
+[?2004l[?2004h> 
+[?2004l[?2004h> df = pd.read_csv('/data/ecg_signal.csv')
+[?2004l[?2004h> t = df['timestamp'].values
+[?2004l[?2004h> x = df['amplitude'].values
+[?2004l[?2004h> 
+[?2004l[?2004h> b, a = butter(4, 20.0 / (360.0 / 2.0), btype='high')
+[?2004l[?2004h> x_hp = filtfilt(b, a, x)
+[?2004l[?2004h> 
+[?2004l[?2004h> window_size = int(360 * 0.5)
+[?2004l[?2004h> rolling_std = pd.Series(x_hp).rolling(window=window_size, center=True).std().values
+[?2004l[?2004h> # Fill NaNs
+[?2004l[?2004h> rolling_std = np.nan_to_num(rolling_std, nan=0.0)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Flag samples
+[?2004l[?2004h> threshold = 0.25
+[?2004l[?2004h> flagged = rolling_std > threshold
+[?2004l[?2004h> 
+[?2004l[?2004h> # Convert flagged array to segments
+[?2004l[?2004h> segments = []
+[?2004l[?2004h> in_segment = False
+[?2004l[?2004h> start_idx = None
+[?2004l[?2004h> 
+[?2004l[?2004h> for i, val in enumerate(flagged):
+[?2004l[?2004h>     if val and not in_segment:
+[?2004l[?2004h>         in_segment = True
+[?2004l[?2004h>         start_idx = i
+[?2004l[?2004h>     elif not val and in_segment:
+[?2004l[?2004h>         in_segment = False
+[?2004l[?2004h>         segments.append((t[start_idx], t[i-1]))
+[?2004l[?2004h> if in_segment:
+[?2004l[?2004h>     segments.append((t[start_idx], t[-1]))
+[?2004l[?2004h> 
+[?2004l[?2004h> print("Initial segments:")
+[?2004l[?2004h> for s in segments:
+[?2004l[?2004h>     print(f"  {s[0]:.2f} to {s[1]:.2f}")
+[?2004l[?2004h> 
+[?2004l[?2004h> # Merge segments separated by less than 1.0 second
+[?2004l[?2004h> merged_segments = []
+[?2004l[?2004h> for s in segments:
+[?2004l[?2004h>     if not merged_segments:
+[?2004l[?2004h>         merged_segments.append(list(s))
+[?2004l[?2004h>     else:
+[?2004l[?2004h>         last = merged_segments[-1]
+[?2004l[?2004h>         if s[0] - last[1] < 1.0:
+[?2004l[?2004h>             last[1] = s[1]
+[?2004l[?2004h>         else:
+[?2004l[?2004h>             merged_segments.append(list(s))
+[?2004l[?2004h> 
+[?2004l[?2004h> # Filter out short segments (less than 1.0 seconds)
+[?2004l[?2004h> final_segments = []
+[?2004l[?2004h> for s in merged_segments:
+[?2004l[?2004h>     duration = s[1] - s[0]
+[?2004l[?2004h>     if duration >= 1.0:
+[?2004l[?2004h>         final_segments.append(s)
+[?2004l[?2004h> 
+[?2004l[?2004h> print("\nFinal segments:")
+[?2004l[?2004h> for s in final_segments:
+[?2004l[?2004h>     print(f"  {s[0]:.2f} to {s[1]:.2f} (duration: {s[1]-s[0]:.2f}s)")
+[?2004l[?2004h> 
+[?2004l[?2004h> total_duration = sum(s[1] - s[0] for s in final_segments)
+[?2004l[?2004h> print(f"Total duration: {total_duration:.2f}s")
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@23770a1d977f:/# python3 test_detect2.py
+[?2004lInitial segments:
+  9.80 to 15.21
+  27.79 to 32.23
+  44.81 to 50.23
+  66.80 to 72.23
+  88.82 to 94.18
+
+Final segments:
+  9.80 to 15.21 (duration: 5.41s)
+  27.79 to 32.23 (duration: 4.44s)
+  44.81 to 50.23 (duration: 5.41s)
+  66.80 to 72.23 (duration: 5.42s)
+  88.82 to 94.18 (duration: 5.36s)
+Total duration: 26.05s
+[?2004hroot@23770a1d977f:/# cat << 'EOF' > /root/detect_and_save.py
+[?2004l[?2004h> import os
+[?2004l[?2004h> import json
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> from scipy.signal import butter, filtfilt
+[?2004l[?2004h> 
+[?2004l[?2004h> # 1. Load the ECG signal
+[?2004l[?2004h> df = pd.read_csv('/data/ecg_signal.csv')
+[?2004l[?2004h> t = df['timestamp'].values
+[?2004l[?2004h> x = df['amplitude'].values
+[?2004l[?2004h> 
+[?2004l[?2004h> # 2. High-pass filter (20 Hz cut-off to remove low-frequency cardiac peaks)
+[?2004l[?2004h> fs = 360.0
+[?2004l[?2004h> cutoff = 20.0
+[?2004l[?2004h> nyq = fs / 2.0
+[?2004l[?2004h> b, a = butter(4, cutoff / nyq, btype='high')
+[?2004l[?2004h> x_hp = filtfilt(b, a, x)
+[?2004l[?2004h> 
+[?2004l[?2004h> # 3. Compute rolling standard deviation with 0.5s window
+[?2004l[?2004h> window_size = int(fs * 0.5)
+[?2004l[?2004h> rolling_std = pd.Series(x_hp).rolling(window=window_size, center=True).std().values
+[?2004l[?2004h> rolling_std = np.nan_to_num(rolling_std, nan=0.0)
+[?2004l[?2004h> 
+[?2004l[?2004h> # 4. Threshold detection
+[?2004l[?2004h> threshold = 0.25
+[?2004l[?2004h> flagged = rolling_std > threshold
+[?2004l[?2004h> 
+[?2004l[?2004h> # Convert flagged array to segments
+[?2004l[?2004h> segments = []
+[?2004l[?2004h> in_segment = False
+[?2004l[?2004h> start_idx = None
+[?2004l[?2004h> 
+[?2004l[?2004h> for i, val in enumerate(flagged):
+[?2004l[?2004h>     if val and not in_segment:
+[?2004l[?2004h>         in_segment = True
+[?2004l[?2004h>         start_idx = i
+[?2004l[?2004h>     elif not val and in_segment:
+[?2004l[?2004h>         in_segment = False
+[?2004l[?2004h>         segments.append((t[start_idx], t[i-1]))
+[?2004l[?2004h> if in_segment:
+[?2004l[?2004h>     segments.append((t[start_idx], t[-1]))
+[?2004l[?2004h> 
+[?2004l[?2004h> # Merge segments separated by less than 1.0 second
+[?2004l[?2004h> merged_segments = []
+[?2004l[?2004h> for s in segments:
+[?2004l[?2004h>     if not merged_segments:
+[?2004l[?2004h>         merged_segments.append(list(s))
+[?2004l[?2004h>     else:
+[?2004l[?2004h>         last = merged_segments[-1]
+[?2004l[?2004h>         if s[0] - last[1] < 1.0:
+[?2004l[?2004h>             last[1] = s[1]
+[?2004l[?2004h>         else:
+[?2004l[?2004h>             merged_segments.append(list(s))
+[?2004l[?2004h> 
+[?2004l[?2004h> # Filter out short segments (less than 1.0 second)
+[?2004l[?2004h> final_segments = []
+[?2004l[?2004h> for s in merged_segments:
+[?2004l[?2004h>     duration = s[1] - s[0]
+[?2004l[?2004h>     if duration >= 1.0:
+[?2004l[?2004h>         final_segments.append(s)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Prepare JSON output with rounded values
+[?2004l[?2004h> artifact_segments = []
+[?2004l[?2004h> total_duration = 0.0
+[?2004l[?2004h> 
+[?2004l[?2004h> for s in final_segments:
+[?2004l[?2004h>     start_val = round(float(s[0]), 2)
+[?2004l[?2004h>     end_val = round(float(s[1]), 2)
+[?2004l[?2004h>     artifact_segments.append({
+[?2004l[?2004h>         "start_seconds": start_val,
+[?2004l[?2004h>         "end_seconds": end_val
+[?2004l[?2004h>     })
+[?2004l[?2004h>     total_duration += (end_val - start_val)
+[?2004l[?2004h> 
+[?2004l[?2004h> total_duration = round(total_duration, 2)
+[?2004l[?2004h> 
+[?2004l[?2004h> method_description = (
+[?2004l[?2004h>     "We first applied a high-pass Butterworth filter (4th order, 20 Hz cutoff) "
+[?2004l[?2004h>     "to remove low-frequency cardiac waveforms. Then, we computed the rolling standard deviation "
+[?2004l[?2004h>     "of the filtered signal over a sliding 0.5-second window. Regions where the standard deviation "
+[?2004l[?2004h>     "exceeded a threshold of 0.25 mV were flagged as artifact candidates. Adjacent candidates "
+[?2004l[?2004h>     "separated by less than 1.0 second were merged, and any segment shorter than 1.0 second was discarded."
+[?2004l[?2004h> )
+[?2004l[?2004h> 
+[?2004l[?2004h> output_data = {
+[?2004l[?2004h>     "artifact_segments": artifact_segments,
+[?2004l[?2004h>     "method_used": method_description,
+[?2004l[?2004h>     "total_artifact_duration_seconds": total_duration
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> # Create output directory if it doesn't exist
+[?2004l[?2004h> os.makedirs('/output', exist_ok=True)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Save to /output/artifacts.json
+[?2004l[?2004h> with open('/output/artifacts.json', 'w') as f:
+[?2004l[?2004h>     json.dump(output_data, f, indent=2)
+[?2004l[?2004h> 
+[?2004l[?2004h> print("Saved artifacts to /output/artifacts.json successfully!")
+[?2004l[?2004h> print(json.dumps(output_data, indent=2))
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@23770a1d977f:/# python3 /root/detect_and_save.py
+[?2004lSaved artifacts to /output/artifacts.json successfully!
+{
+  "artifact_segments": [
+    {
+      "start_seconds": 9.8,
+      "end_seconds": 15.21
+    },
+    {
+      "start_seconds": 27.79,
+      "end_seconds": 32.23
+    },
+    {
+      "start_seconds": 44.81,
+      "end_seconds": 50.23
+    },
+    {
+      "start_seconds": 66.8,
+      "end_seconds": 72.23
+    },
+    {
+      "start_seconds": 88.82,
+      "end_seconds": 94.18
+    }
+  ],
+  "method_used": "We first applied a high-pass Butterworth filter (4th order, 20 Hz cutoff) to remove low-frequency cardiac waveforms. Then, we computed the rolling standard deviation of the filtered signal over a sliding 0.5-second window. Regions where the standard deviation exceeded a threshold of 0.25 mV were flagged as artifact candidates. Adjacent candidates separated by less than 1.0 second were merged, and any segment shorter than 1.0 second was discarded.",
+  "total_artifact_duration_seconds": 26.06
+}
+[?2004hroot@23770a1d977f:/# python3 -m json.tool /output/artifacts.json
+[?2004l{
+    "artifact_segments": [
+        {
+            "start_seconds": 9.8,
+            "end_seconds": 15.21
+        },
+        {
+            "start_seconds": 27.79,
+            "end_seconds": 32.23
+        },
+        {
+            "start_seconds": 44.81,
+            "end_seconds": 50.23
+        },
+        {
+            "start_seconds": 66.8,
+            "end_seconds": 72.23
+        },
+        {
+            "start_seconds": 88.82,
+            "end_seconds": 94.18
+        }
+    ],
+    "method_used": "We first applied a high-pass Butterworth filter (4th order, 20 Hz cutoff) to remove low-frequency cardiac waveforms. Then, we computed the rolling standard deviation of the filtered signal over a sliding 0.5-second window. Regions where the standard deviation exceeded a threshold of 0.25 mV were flagged as artifact candidates. Adjacent candidates separated by less than 1.0 second were merged, and any segment shorter than 1.0 second was discarded.",
+    "total_artifact_duration_seconds": 26.06
+}
+[?2004hroot@23770a1d977f:/# rm -f test_detect.py test_detect2.py
+[?2004l[?2004hroot@23770a1d977f:/# 

@@ -1,0 +1,50 @@
+Skipping image OS validation for hb__ecg-artifact-detection: docker inspect returned 1
+Unknown Error in LLM interaction: litellm.APIConnectionError: Missing Gemini API key. Set the GEMINI_API_KEY or GOOGLE_API_KEY environment variable.
+Traceback (most recent call last):
+  File "/opt/homebrew/lib/python3.12/site-packages/litellm/main.py", line 637, in acompletion
+    response = await init_response
+               ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/lib/python3.12/site-packages/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py", line 2955, in async_completion
+    auth_header, api_base = self._get_token_and_url(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/lib/python3.12/site-packages/litellm/llms/vertex_ai/vertex_llm_base.py", line 733, in _get_token_and_url
+    raise ValueError(
+ValueError: Missing Gemini API key. Set the GEMINI_API_KEY or GOOGLE_API_KEY environment variable.
+
+Unknown Error in LLM interaction: litellm.APIConnectionError: Missing Gemini API key. Set the GEMINI_API_KEY or GOOGLE_API_KEY environment variable.
+Traceback (most recent call last):
+  File "/opt/homebrew/lib/python3.12/site-packages/litellm/main.py", line 637, in acompletion
+    response = await init_response
+               ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/lib/python3.12/site-packages/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py", line 2955, in async_completion
+    auth_header, api_base = self._get_token_and_url(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/lib/python3.12/site-packages/litellm/llms/vertex_ai/vertex_llm_base.py", line 733, in _get_token_and_url
+    raise ValueError(
+ValueError: Missing Gemini API key. Set the GEMINI_API_KEY or GOOGLE_API_KEY environment variable.
+
+Unknown Error in LLM interaction: litellm.APIConnectionError: Missing Gemini API key. Set the GEMINI_API_KEY or GOOGLE_API_KEY environment variable.
+Traceback (most recent call last):
+  File "/opt/homebrew/lib/python3.12/site-packages/litellm/main.py", line 637, in acompletion
+    response = await init_response
+               ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/lib/python3.12/site-packages/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py", line 2955, in async_completion
+    auth_header, api_base = self._get_token_and_url(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/lib/python3.12/site-packages/litellm/llms/vertex_ai/vertex_llm_base.py", line 733, in _get_token_and_url
+    raise ValueError(
+ValueError: Missing Gemini API key. Set the GEMINI_API_KEY or GOOGLE_API_KEY environment variable.
+
+Trajectory dumped to jobs/2026-06-06__16-55-07/ecg-artifact-detection__XwK3a8z/agent/trajectory.json
+Trial ecg-artifact-detection__XwK3a8z failed: litellm.APIConnectionError: Missing Gemini API key. Set the GEMINI_API_KEY or GOOGLE_API_KEY environment variable.
+Traceback (most recent call last):
+  File "/opt/homebrew/lib/python3.12/site-packages/litellm/main.py", line 637, in acompletion
+    response = await init_response
+               ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/lib/python3.12/site-packages/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py", line 2955, in async_completion
+    auth_header, api_base = self._get_token_and_url(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/lib/python3.12/site-packages/litellm/llms/vertex_ai/vertex_llm_base.py", line 733, in _get_token_and_url
+    raise ValueError(
+ValueError: Missing Gemini API key. Set the GEMINI_API_KEY or GOOGLE_API_KEY environment variable.
+

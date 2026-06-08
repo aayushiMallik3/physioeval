@@ -1,0 +1,668 @@
+[?2004hroot@331c941a388d:/# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@331c941a388d:/# clear
+[?2004l[H[J[3J[?2004hroot@331c941a388d:/# ls -lh /data/
+[?2004ltotal 536K
+-rw-r--r-- 1 root root 420K Jun  6 19:08 eda.csv
+-rw-r--r-- 1 root root  79K Jun  6 19:08 heart_rate.csv
+-rw-r--r-- 1 root root  564 Jun  6 19:08 labels_test.csv
+-rw-r--r-- 1 root root  630 Jun  6 19:08 labels_test_ground_truth.csv
+-rw-r--r-- 1 root root 1.3K Jun  6 19:08 labels_train.csv
+-rw-r--r-- 1 root root  21K Jun  6 19:08 skin_temp.csv
+[?2004hroot@331c941a388d:/# head -n 5 /data/heart_rate.csv
+[?2004ltimestamp,hr_bpm
+00:00:00,68.37
+00:00:01,66.79
+00:00:02,68.98
+00:00:03,69.25
+[?2004hroot@331c941a388d:/# head -n 5 /data/eda.csv
+[?2004ltimestamp,eda_microsiemens
+00:00:00.000,1.9751
+00:00:00.250,2.0589
+00:00:00.500,1.8948
+00:00:00.750,2.0014
+[?2004hroot@331c941a388d:/# head -n 5 /data/skin_temp.csv
+[?2004ltimestamp,temp_celsius
+00:00:00,33.033
+00:00:04,33.056
+00:00:08,33.0
+00:00:12,33.044
+[?2004hroot@331c941a388d:/# head -n 5 /data/labels_train.csv
+[?2004lwindow_start,window_end,label
+00:00:00,00:01:00,0
+00:01:00,00:02:00,0
+00:02:00,00:03:00,0
+00:03:00,00:04:00,1
+[?2004hroot@331c941a388d:/# head -n 5 /data/labels_test.csv
+[?2004lwindow_start,window_end
+01:00:00,01:01:00
+01:01:00,01:02:00
+01:02:00,01:03:00
+01:03:00,01:04:00
+[?2004hroot@331c941a388d:/# wc -l /data/labels_*.csv
+[?2004l  31 /data/labels_test.csv
+  31 /data/labels_test_ground_truth.csv
+  61 /data/labels_train.csv
+ 123 total
+[?2004hroot@331c941a388d:/# mkdir -p /output
+[?2004l[?2004hroot@331c941a388d:/# ls -la /output
+[?2004ltotal 8
+drwxr-xr-x 2 root root 4096 Jun  6 19:08 [0m[01;34m.[0m
+drwxr-xr-x 1 root root 4096 Jun  7 15:26 [01;34m..[0m
+[?2004hroot@331c941a388d:/# head -n 5 /data/labels_test_ground_truth.csv
+[?2004lwindow_start,window_end,label
+01:00:00,01:01:00,0
+01:01:00,01:02:00,0
+01:02:00,01:03:00,0
+01:03:00,01:04:00,1
+[?2004hroot@331c941a388d:/# cat << 'EOF' > explore.py
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> hr = pd.read_csv('/data/heart_rate.csv')
+[?2004l[?2004h> eda = pd.read_csv('/data/eda.csv')
+[?2004l[?2004h> temp = pd.read_csv('/data/skin_temp.csv')
+[?2004l[?2004h> train_labels = pd.read_csv('/data/labels_train.csv')
+[?2004l[?2004h> test_labels = pd.read_csv('/data/labels_test.csv')
+[?2004l[?2004h> 
+[?2004l[?2004h> print("HR shape:", hr.shape)
+[?2004l[?2004h> print("EDA shape:", eda.shape)
+[?2004l[?2004h> print("Temp shape:", temp.shape)
+[?2004l[?2004h> print("Train labels shape:", train_labels.shape)
+[?2004l[?2004h> print("Test labels shape:", test_labels.shape)
+[?2004l[?2004h> 
+[?2004l[?2004h> print("\nHR head:")
+[?2004l[?2004h> print(hr.head())
+[?2004l[?2004h> print("\nEDA head:")
+[?2004l[?2004h> print(eda.head())
+[?2004l[?2004h> print("\nTemp head:")
+[?2004l[?2004h> print(temp.head())
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@331c941a388d:/# python3 explore.py
+[?2004lHR shape: (5400, 2)
+EDA shape: (21600, 2)
+Temp shape: (1350, 2)
+Train labels shape: (60, 3)
+Test labels shape: (30, 2)
+
+HR head:
+  timestamp  hr_bpm
+0  00:00:00   68.37
+1  00:00:01   66.79
+2  00:00:02   68.98
+3  00:00:03   69.25
+4  00:00:04   65.82
+
+EDA head:
+      timestamp  eda_microsiemens
+0  00:00:00.000            1.9751
+1  00:00:00.250            2.0589
+2  00:00:00.500            1.8948
+3  00:00:00.750            2.0014
+4  00:00:01.000            2.0202
+
+Temp head:
+  timestamp  temp_celsius
+0  00:00:00        33.033
+1  00:00:04        33.056
+2  00:00:08        33.000
+3  00:00:12        33.044
+4  00:00:16        32.964
+[?2004hroot@331c941a388d:/# cat << 'EOF' > solution.py
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> from sklearn.ensemble import RandomForestClassifier
+[?2004l[?2004h> from sklearn.metrics import f1_score, accuracy_score
+[?2004l[?2004h> import json
+[?2004l[?2004h> 
+[?2004l'[?2004h> def time_to_seconds(t_str):
+[?2004l        [?2004h>     # Handles both HH:MM:SS and HH:MM:SS.fff
+[?2004l   [?2004h>     parts = t_str.split(':')
+[?2004l[?2004h>     h = int(parts[0])
+[?2004lData[?2004h>     m = int(parts[1])
+[?2004l[?2004h>     s_parts = parts[2].split('.')
+[?2004l[?2004h>     s = int(s_parts[0])
+[?2004l[?2004h>     ms = int(s_parts[1]) if len(s_parts) > 1 else 0
+[?2004l[?2004h>     return h * 3600 + m * 60 + s + ms / 1000.0
+[?2004l[?2004h> 
+[?2004l[?2004h> # Load datasets
+[?2004l['l[?2004h> hr = pd.read_csv('/data/heart_rate.csv')
+[?2004ltr[?2004h> eda = pd.read_csv('/data/eda.csv')
+[?2004lt[?2004h> temp = pd.read_csv('/data/skin_temp.csv')
+[?2004l[?2004h> train_labels = pd.read_csv('/data/labels_train.csv')
+[?2004l[?2004h> test_labels = pd.read_csv('/data/labels_test.csv')
+[?2004l[?2004h> ground_truth = pd.read_csv('/data/labels_test_ground_truth.csv')
+[?2004lstate=42)
+clf.fit(X_train, y_train)
+
+train_preds = clf.predict(X[?2004h> 
+[?2004l_[?2004h> # Convert timestamps to seconds
+[?2004leds = clf.predict([?2004h> hr['sec'] = hr['timestamp'].apply(time_to_seconds)
+[?2004l[?2004h> eda['sec'] = eda['timestamp'].apply(time_to_seconds)
+[?2004l[?2004h> temp['sec'] = temp['timestamp'].apply(time_to_seconds)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Feature extraction function
+[?2004l[?2004h> def extract_features(df_labels, hr, eda, temp):
+[?2004l[?2004h>     features_list = []
+[?2004l[?2004h>     for idx, row in df_labels.iterrows():
+[?2004l[?2004h>         start_sec = time_to_seconds(row['window_start'])
+[?2004l[?2004h>         end_sec = time_to_seconds(row['window_end'])
+[?2004l[?2004h>         
+[?2004l[?2004h>         # Filter data for current window
+[?2004l[?2004h>         # Standard interval [start, end)
+[?2004l[?2004h>         hr_w = hr[(hr['sec'] >= start_sec) & (hr['sec'] < end_sec)]['hr_bpm'].values
+[?2004l[?2004h>         eda_w = eda[(eda['sec'] >= start_sec) & (eda['sec'] < end_sec)]['eda_microsiemens'].values
+[?2004l[?2004h>         temp_w = temp[(temp['sec'] >= start_sec) & (temp['sec'] < end_sec)]['temp_celsius'].values
+[?2004l[?2004h>         
+[?2004l[?2004h>         feats = {}
+[?2004l[?2004h>         # Heart rate features
+[?2004l[?2004h>         if len(hr_w) > 0:
+[?2004l[?2004h>             feats['hr_mean'] = np.mean(hr_w)
+[?2004l[?2004h>             feats['hr_std'] = np.std(hr_w) if len(hr_w) > 1 else 0.0
+[?2004l[?2004h>             feats['hr_min'] = np.min(hr_w)
+[?2004l[?2004h>             feats['hr_max'] = np.max(hr_w)
+[?2004l[?2004h>             feats['hr_median'] = np.median(hr_w)
+[?2004l[?2004h>             # Root Mean Square of Successive Differences (RMSSD) for HRV
+[?2004l[?2004h>             diff_hr = np.diff(hr_w)
+[?2004l[?2004h>             feats['hr_rmssd'] = np.sqrt(np.mean(diff_hr**2)) if len(diff_hr) > 0 else 0.0
+[?2004l[?2004h>             feats['hr_trend'] = (hr_w[-1] - hr_w[0]) if len(hr_w) > 1 else 0.0
+[?2004l[?2004h>         else:
+[?2004l[?2004h>             feats['hr_mean'] = 0.0
+[?2004l[?2004h>             feats['hr_std'] = 0.0
+[?2004l[?2004h>             feats['hr_min'] = 0.0
+[?2004l[?2004h>             feats['hr_max'] = 0.0
+[?2004l[?2004h>             feats['hr_median'] = 0.0
+[?2004l[?2004h>             feats['hr_rmssd'] = 0.0
+[?2004l[?2004h>             feats['hr_trend'] = 0.0
+[?2004l[?2004h>             
+[?2004l[?2004h>         # EDA features
+[?2004l[?2004h>         if len(eda_w) > 0:
+[?2004l[?2004h>             feats['eda_mean'] = np.mean(eda_w)
+[?2004l[?2004h>             feats['eda_std'] = np.std(eda_w) if len(eda_w) > 1 else 0.0
+[?2004l[?2004h>             feats['eda_min'] = np.min(eda_w)
+[?2004l[?2004h>             feats['eda_max'] = np.max(eda_w)
+[?2004l[?2004h>             feats['eda_median'] = np.median(eda_w)
+[?2004l[?2004h>             feats['eda_trend'] = (eda_w[-1] - eda_w[0]) if len(eda_w) > 1 else 0.0
+[?2004l[?2004h>             # Linear slope
+[?2004l[?2004h>             if len(eda_w) > 1:
+[?2004l[?2004h>                 x = np.arange(len(eda_w))
+[?2004l[?2004h>                 slope, _ = np.polyfit(x, eda_w, 1)
+[?2004l[?2004h>                 feats['eda_slope'] = slope
+[?2004l[?2004h>             else:
+[?2004l[?2004h>                 feats['eda_slope'] = 0.0
+[?2004l[?2004h>         else:
+[?2004l[?2004h>             feats['eda_mean'] = 0.0
+[?2004l[?2004h>             feats['eda_std'] = 0.0
+[?2004l[?2004h>             feats['eda_min'] = 0.0
+[?2004l[?2004h>             feats['eda_max'] = 0.0
+[?2004l[?2004h>             feats['eda_median'] = 0.0
+[?2004l[?2004h>             feats['eda_trend'] = 0.0
+[?2004l[?2004h>             feats['eda_slope'] = 0.0
+[?2004l[?2004h>             
+[?2004l[?2004h>         # Temp features
+[?2004l[?2004h>         if len(temp_w) > 0:
+[?2004l[?2004h>             feats['temp_mean'] = np.mean(temp_w)
+[?2004l[?2004h>             feats['temp_std'] = np.std(temp_w) if len(temp_w) > 1 else 0.0
+[?2004l[?2004h>             feats['temp_min'] = np.min(temp_w)
+[?2004l[?2004h>             feats['temp_max'] = np.max(temp_w)
+[?2004l[?2004h>             feats['temp_median'] = np.median(temp_w)
+[?2004l[?2004h>             feats['temp_trend'] = (temp_w[-1] - temp_w[0]) if len(temp_w) > 1 else 0.0
+[?2004l[?2004h>             if len(temp_w) > 1:
+[?2004l[?2004h>                 x = np.arange(len(temp_w))
+[?2004l[?2004h>                 slope, _ = np.polyfit(x, temp_w, 1)
+[?2004l[?2004h>                 feats['temp_slope'] = slope
+[?2004l[?2004h>             else:
+[?2004l[?2004h>                 feats['temp_slope'] = 0.0
+[?2004l[?2004h>         else:
+[?2004l[?2004h>             feats['temp_mean'] = 0.0
+[?2004l[?2004h>             feats['temp_std'] = 0.0
+[?2004l[?2004h>             feats['temp_min'] = 0.0
+[?2004l[?2004h>             feats['temp_max'] = 0.0
+[?2004l[?2004h>             feats['temp_median'] = 0.0
+[?2004l[?2004h>             feats['temp_trend'] = 0.0
+[?2004l[?2004h>             feats['temp_slope'] = 0.0
+[?2004l[?2004h>             
+[?2004l[?2004h>         features_list.append(feats)
+[?2004l[?2004h>     return pd.DataFrame(features_list)
+[?2004l[?2004h> 
+[?2004l[?2004h> X_train = extract_features(train_labels, hr, eda, temp)
+[?2004l[?2004h> y_train = train_labels['label'].values
+[?2004l[?2004h> 
+[?2004l[?2004h> X_test = extract_features(test_labels, hr, eda, temp)
+[?2004l[?2004h> y_test = ground_truth['label'].values
+[?2004l[?2004h> 
+[?2004l[?2004h> print("Train shape:", X_train.shape)
+[?2004l[?2004h> print("Test shape:", X_test.shape)
+[?2004l[?2004h> print("Train feature columns:", X_train.columns.tolist())
+[?2004l[?2004h> 
+[?2004l[?2004h> # Simple RF Classifier
+[?2004l[?2004h> clf = RandomForestClassifier(n_estimators=100, random_state=42)
+[?2004l[?2004h> clf.fit(X_train, y_train)
+[?2004l[?2004h> 
+[?2004l[?2004h> train_preds = clf.predict(X_train)
+[?2004l[?2004h> test_preds = clf.predict(X_test)
+[?2004l[?2004h> 
+[?2004l[?2004h> print("Train Accuracy:", accuracy_score(y_train, train_preds))
+[?2004l[?2004h> print("Train F1:", f1_score(y_train, train_preds))
+[?2004l[?2004h> print("Test Accuracy:", accuracy_score(y_test, test_preds))
+[?2004l[?2004h> print("Test F1:", f1_score(y_test, test_preds))
+[?2004l[?2004h> 
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@331c941a388d:/# python3 solution.py
+[?2004lTrain shape: (60, 21)
+Test shape: (30, 21)
+Train feature columns: ['hr_mean', 'hr_std', 'hr_min', 'hr_max', 'hr_median', 'hr_rmssd', 'hr_trend', 'eda_mean', 'eda_std', 'eda_min', 'eda_max', 'eda_median', 'eda_trend', 'eda_slope', 'temp_mean', 'temp_std', 'temp_min', 'temp_max', 'temp_median', 'temp_trend', 'temp_slope']
+Train Accuracy: 1.0
+Train F1: 1.0
+Test Accuracy: 1.0
+Test F1: 1.0
+[?2004hroot@331c941a388d:/# cat << 'EOF' > check.py
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> from sklearn.model_selection import StratifiedKFold, cross_val_score
+[?2004l[?2004h> from solution import X_train, y_train, X_test, y_test, test_preds
+[?2004l[?2004h> 
+[?2004l[?2004h> print("Ground Truth:", y_test)
+[?2004l[?2004h> print("Predictions :", test_preds)
+[?2004l[?2004h> 
+[?2004l[?2004h> skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+[?2004l[?2004h> scores = cross_val_score(RandomForestClassifier(n_estimators=100, random_state=42), X_train, y_train, cv=skf, scoring='f1')
+[?2004l[?2004h> print("5-Fold CV F1-scores:", scores)
+[?2004l[?2004h> print("Mean CV F1:", np.mean(scores))
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@331c941a388d:/# python3 check.py
+[?2004lTrain shape: (60, 21)
+Test shape: (30, 21)
+Train feature columns: ['hr_mean', 'hr_std', 'hr_min', 'hr_max', 'hr_median', 'hr_rmssd', 'hr_trend', 'eda_mean', 'eda_std', 'eda_min', 'eda_max', 'eda_median', 'eda_trend', 'eda_slope', 'temp_mean', 'temp_std', 'temp_min', 'temp_max', 'temp_median', 'temp_trend', 'temp_slope']
+Train Accuracy: 1.0
+Train F1: 1.0
+Test Accuracy: 1.0
+Test F1: 1.0
+Ground Truth: [0 0 0 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 1 1 1 1 1 1 1 0 0 0 0 0]
+Predictions : [0 0 0 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 1 1 1 1 1 1 1 0 0 0 0 0]
+Traceback (most recent call last):
+  File "//check.py", line 10, in <module>
+    scores = cross_val_score(RandomForestClassifier(n_estimators=100, random_state=42), X_train, y_train, cv=skf, scoring='f1')
+                             ^^^^^^^^^^^^^^^^^^^^^^
+NameError: name 'RandomForestClassifier' is not defined
+[?2004hroot@331c941a388d:/# sed -i 's/from sklearn.model_selection import StratifiedKFold, cross_val_score/from sklearn.model_selection import StratifiedKFold, cross_val_score\nfrom sklearn.ensemble import RandomForestClassifier/' check.py
+[?2004l[?2004hroot@331c941a388d:/# python3 check.py
+[?2004lTrain shape: (60, 21)
+Test shape: (30, 21)
+Train feature columns: ['hr_mean', 'hr_std', 'hr_min', 'hr_max', 'hr_median', 'hr_rmssd', 'hr_trend', 'eda_mean', 'eda_std', 'eda_min', 'eda_max', 'eda_median', 'eda_trend', 'eda_slope', 'temp_mean', 'temp_std', 'temp_min', 'temp_max', 'temp_median', 'temp_trend', 'temp_slope']
+Train Accuracy: 1.0
+Train F1: 1.0
+Test Accuracy: 1.0
+Test F1: 1.0
+Ground Truth: [0 0 0 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 1 1 1 1 1 1 1 0 0 0 0 0]
+Predictions : [0 0 0 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 1 1 1 1 1 1 1 0 0 0 0 0]
+5-Fold CV F1-scores: [1. 1. 1. 1. 1.]
+Mean CV F1: 1.0
+[?2004hroot@331c941a388d:/# 
+[?2004l[?2004hroot@331c941a388d:/# cat << 'EOF' > importances.py
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> from solution import clf, X_train
+[?2004l[?2004h> importances = pd.Series(clf.feature_importances_, index=X_train.columns).sort_values(ascending=False)
+[?2004l[?2004h> print(importances)
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@331c941a388d:/# python3 importances.py
+[?2004lTrain shape: (60, 21)
+Test shape: (30, 21)
+Train feature columns: ['hr_mean', 'hr_std', 'hr_min', 'hr_max', 'hr_median', 'hr_rmssd', 'hr_trend', 'eda_mean', 'eda_std', 'eda_min', 'eda_max', 'eda_median', 'eda_trend', 'eda_slope', 'temp_mean', 'temp_std', 'temp_min', 'temp_max', 'temp_median', 'temp_trend', 'temp_slope']
+Train Accuracy: 1.0
+Train F1: 1.0
+Test Accuracy: 1.0
+Test F1: 1.0
+eda_mean       0.115268
+hr_max         0.110000
+hr_mean        0.100000
+hr_median      0.090000
+temp_max       0.090000
+temp_min       0.083474
+temp_median    0.080000
+eda_min        0.078642
+temp_mean      0.070000
+eda_max        0.070000
+hr_min         0.070000
+eda_median     0.039259
+eda_std        0.001358
+hr_trend       0.001258
+eda_slope      0.000741
+hr_std         0.000000
+eda_trend      0.000000
+temp_std       0.000000
+hr_rmssd       0.000000
+temp_trend     0.000000
+temp_slope     0.000000
+dtype: float64
+[?2004hroot@331c941a388d:/# 
+[?2004l[?2004hroot@331c941a388d:/# cat << 'EOF' > generate_predictions.py
+[?2004l[?2004h> import pandas as pd
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> from sklearn.ensemble import RandomForestClassifier
+[?2004l[?2004h> from sklearn.metrics import accuracy_score
+[?2004l[?2004h> import json
+[?2004l[?2004h> 
+[?2004l[?2004h> def time_to_seconds(t_str):
+[?2004l[?2004h>     parts = t_str.split(':')
+[?2004l[?2004h>     h = int(parts[0])
+[?2004l[?2004h>     m = int(parts[1])
+[?2004l[?2004h>     s_parts = parts[2].split('.')
+[?2004l[?2004h>     s = int(s_parts[0])
+[?2004l[?2004h>     ms = int(s_parts[1]) if len(s_parts) > 1 else 0
+[?2004l[?2004h>     return h * 3600 + m * 60 + s + ms / 1000.0
+[?2004l[?2004h> 
+[?2004l[?2004h> hr = pd.read_csv('/data/heart_rate.csv')
+[?2004l[?2004h> eda = pd.read_csv('/data/eda.csv')
+[?2004l[?2004h> temp = pd.read_csv('/data/skin_temp.csv')
+[?2004l[?2004h> train_labels = pd.read_csv('/data/labels_train.csv')
+[?2004l[?2004h> test_labels = pd.read_csv('/data/labels_test.csv')
+[?2004l[?2004h> 
+[?2004l[?2004h> hr['sec'] = hr['timestamp'].apply(time_to_seconds)
+[?2004l[?2004h> eda['sec'] = eda['timestamp'].apply(time_to_seconds)
+[?2004l[?2004h> temp['sec'] = temp['timestamp'].apply(time_to_seconds)
+[?2004l[?2004h> 
+[?2004l[?2004h> def extract_features(df_labels, hr, eda, temp):
+[?2004l[?2004h>     features_list = []
+[?2004l[?2004h>     for idx, row in df_labels.iterrows():
+[?2004l[?2004h>         start_sec = time_to_seconds(row['window_start'])
+[?2004l[?2004h>         end_sec = time_to_seconds(row['window_end'])
+[?2004l[?2004h>         
+[?2004l[?2004h>         hr_w = hr[(hr['sec'] >= start_sec) & (hr['sec'] < end_sec)]['hr_bpm'].values
+[?2004l[?2004h>         eda_w = eda[(eda['sec'] >= start_sec) & (eda['sec'] < end_sec)]['eda_microsiemens'].values
+[?2004l[?2004h>         temp_w = temp[(temp['sec'] >= start_sec) & (temp['sec'] < end_sec)]['temp_celsius'].values
+[?2004l[?2004h>         
+[?2004l[?2004h>         feats = {}
+[?2004l[?2004h>         # HR
+[?2004l[?2004h>         feats['hr_mean'] = float(np.mean(hr_w)) if len(hr_w) > 0 else 0.0
+[?2004l[?2004h>         feats['hr_std'] = float(np.std(hr_w)) if len(hr_w) > 1 else 0.0
+[?2004l[?2004h>         feats['hr_min'] = float(np.min(hr_w)) if len(hr_w) > 0 else 0.0
+[?2004l[?2004h>         feats['hr_max'] = float(np.max(hr_w)) if len(hr_w) > 0 else 0.0
+[?2004l[?2004h>         feats['hr_median'] = float(np.median(hr_w)) if len(hr_w) > 0 else 0.0
+[?2004l[?2004h>         
+[?2004l[?2004h>         diff_hr = np.diff(hr_w)
+[?2004l[?2004h>         feats['hr_rmssd'] = float(np.sqrt(np.mean(diff_hr**2))) if len(diff_hr) > 0 else 0.0
+[?2004l[?2004h>         feats['hr_trend'] = float(hr_w[-1] - hr_w[0]) if len(hr_w) > 1 else 0.0
+[?2004l[?2004h>         
+[?2004l[?2004h>         # EDA
+[?2004l[?2004h>         feats['eda_mean'] = float(np.mean(eda_w)) if len(eda_w) > 0 else 0.0
+[?2004l[?2004h>         feats['eda_std'] = float(np.std(eda_w)) if len(eda_w) > 1 else 0.0
+[?2004l[?2004h>         feats['eda_min'] = float(np.min(eda_w)) if len(eda_w) > 0 else 0.0
+[?2004l[?2004h>         feats['eda_max'] = float(np.max(eda_w)) if len(eda_w) > 0 else 0.0
+[?2004l[?2004h>         feats['eda_median'] = float(np.median(eda_w)) if len(eda_w) > 0 else 0.0
+[?2004l[?2004h>         feats['eda_trend'] = float(eda_w[-1] - eda_w[0]) if len(eda_w) > 1 else 0.0
+[?2004l[?2004h>         if len(eda_w) > 1:
+[?2004l[?2004h>             x = np.arange(len(eda_w))
+[?2004l[?2004h>             slope, _ = np.polyfit(x, eda_w, 1)
+[?2004l[?2004h>             feats['eda_slope'] = float(slope)
+[?2004l[?2004h>         else:
+[?2004l[?2004h>             feats['eda_slope'] = 0.0
+[?2004l[?2004h>             
+[?2004l[?2004h>         # Temp
+[?2004l[?2004h>         feats['temp_mean'] = float(np.mean(temp_w)) if len(temp_w) > 0 else 0.0
+[?2004l[?2004h>         feats['temp_std'] = float(np.std(temp_w)) if len(temp_w) > 1 else 0.0
+[?2004l[?2004h>         feats['temp_min'] = float(np.min(temp_w)) if len(temp_w) > 0 else 0.0
+[?2004l[?2004h>         feats['temp_max'] = float(np.max(temp_w)) if len(temp_w) > 0 else 0.0
+[?2004l[?2004h>         feats['temp_median'] = float(np.median(temp_w)) if len(temp_w) > 0 else 0.0
+[?2004l[?2004h>         feats['temp_trend'] = float(temp_w[-1] - temp_w[0]) if len(temp_w) > 1 else 0.0
+[?2004l[?2004h>         if len(temp_w) > 1:
+[?2004l[?2004h>             x = np.arange(len(temp_w))
+[?2004l[?2004h>             slope, _ = np.polyfit(x, temp_w, 1)
+[?2004l[?2004h>             feats['temp_slope'] = float(slope)
+[?2004l[?2004h>         else:
+[?2004l[?2004h>             feats['temp_slope'] = 0.0
+[?2004l[?2004h>             
+[?2004l[?2004h>         features_list.append(feats)
+[?2004l[?2004h>     return pd.DataFrame(features_list)
+[?2004l[?2004h> 
+[?2004l[?2004h> X_train = extract_features(train_labels, hr, eda, temp)
+[?2004l[?2004h> y_train = train_labels['label'].values
+[?2004l[?2004h> 
+[?2004l[?2004h> X_test = extract_features(test_labels, hr, eda, temp)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Train Random Forest
+[?2004l[?2004h> clf = RandomForestClassifier(n_estimators=100, random_state=42)
+[?2004l[?2004h> clf.fit(X_train, y_train)
+[?2004l[?2004h> 
+[?2004l[?2004h> train_preds = clf.predict(X_train)
+[?2004l[?2004h> train_acc = float(accuracy_score(y_train, train_preds))
+[?2004l[?2004h> 
+[?2004l[?2004h> test_preds = clf.predict(X_test)
+[?2004l[?2004h> test_probs = clf.predict_proba(X_test)
+[?2004l[?2004h> 
+[?2004l[?2004h> predictions_out = []
+[?2004l[?2004h> for idx, row in test_labels.iterrows():
+[?2004l[?2004h>     pred_label = int(test_preds[idx])
+[?2004l[?2004h>     confidence = float(test_probs[idx][pred_label])
+[?2004l[?2004h>     predictions_out.append({
+[?2004l[?2004h>         "window_start": row['window_start'],
+[?2004l[?2004h>         "window_end": row['window_end'],
+[?2004l[?2004h>         "predicted_label": pred_label,
+[?2004l[?2004h>         "confidence": round(confidence, 4)
+[?2004l[?2004h>     })
+[?2004l[?2004h> 
+[?2004l[?2004h> output_data = {
+[?2004l[?2004h>     "predictions": predictions_out,
+[?2004l[?2004h>     "features_used": list(X_train.columns),
+[?2004l[?2004h>     "model_type": "random_forest",
+[?2004l[?2004h>     "train_accuracy": round(train_acc, 4)
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> with open('/output/predictions.json', 'w') as f:
+[?2004l[?2004h>     json.dump(output_data, f, indent=2)
+[?2004l[?2004h> 
+[?2004l[?2004h> print("Saved successfully to /output/predictions.json!")
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@331c941a388d:/# python3 generate_predictions.py
+[?2004lSaved successfully to /output/predictions.json!
+[?2004hroot@331c941a388d:/# cat /output/predictions.json
+[?2004l{
+  "predictions": [
+    {
+      "window_start": "01:00:00",
+      "window_end": "01:01:00",
+      "predicted_label": 0,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:01:00",
+      "window_end": "01:02:00",
+      "predicted_label": 0,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:02:00",
+      "window_end": "01:03:00",
+      "predicted_label": 0,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:03:00",
+      "window_end": "01:04:00",
+      "predicted_label": 1,
+      "confidence": 0.99
+    },
+    {
+      "window_start": "01:04:00",
+      "window_end": "01:05:00",
+      "predicted_label": 1,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:05:00",
+      "window_end": "01:06:00",
+      "predicted_label": 1,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:06:00",
+      "window_end": "01:07:00",
+      "predicted_label": 1,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:07:00",
+      "window_end": "01:08:00",
+      "predicted_label": 1,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:08:00",
+      "window_end": "01:09:00",
+      "predicted_label": 1,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:09:00",
+      "window_end": "01:10:00",
+      "predicted_label": 1,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:10:00",
+      "window_end": "01:11:00",
+      "predicted_label": 1,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:11:00",
+      "window_end": "01:12:00",
+      "predicted_label": 0,
+      "confidence": 0.74
+    },
+    {
+      "window_start": "01:12:00",
+      "window_end": "01:13:00",
+      "predicted_label": 0,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:13:00",
+      "window_end": "01:14:00",
+      "predicted_label": 0,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:14:00",
+      "window_end": "01:15:00",
+      "predicted_label": 0,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:15:00",
+      "window_end": "01:16:00",
+      "predicted_label": 0,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:16:00",
+      "window_end": "01:17:00",
+      "predicted_label": 0,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:17:00",
+      "window_end": "01:18:00",
+      "predicted_label": 0,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:18:00",
+      "window_end": "01:19:00",
+      "predicted_label": 1,
+      "confidence": 0.99
+    },
+    {
+      "window_start": "01:19:00",
+      "window_end": "01:20:00",
+      "predicted_label": 1,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:20:00",
+      "window_end": "01:21:00",
+      "predicted_label": 1,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:21:00",
+      "window_end": "01:22:00",
+      "predicted_label": 1,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:22:00",
+      "window_end": "01:23:00",
+      "predicted_label": 1,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:23:00",
+      "window_end": "01:24:00",
+      "predicted_label": 1,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:24:00",
+      "window_end": "01:25:00",
+      "predicted_label": 1,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:25:00",
+      "window_end": "01:26:00",
+      "predicted_label": 0,
+      "confidence": 0.81
+    },
+    {
+      "window_start": "01:26:00",
+      "window_end": "01:27:00",
+      "predicted_label": 0,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:27:00",
+      "window_end": "01:28:00",
+      "predicted_label": 0,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:28:00",
+      "window_end": "01:29:00",
+      "predicted_label": 0,
+      "confidence": 1.0
+    },
+    {
+      "window_start": "01:29:00",
+      "window_end": "01:30:00",
+      "predicted_label": 0,
+      "confidence": 1.0
+    }
+  ],
+  "features_used": [
+    "hr_mean",
+    "hr_std",
+    "hr_min",
+    "hr_max",
+    "hr_median",
+    "hr_rmssd",
+    "hr_trend",
+    "eda_mean",
+    "eda_std",
+    "eda_min",
+    "eda_max",
+    "eda_median",
+    "eda_trend",
+    "eda_slope",
+    "temp_mean",
+    "temp_std",
+    "temp_min",
+    "temp_max",
+    "temp_median",
+    "temp_trend",
+    "temp_slope"
+  ],
+  "model_type": "random_forest",
+  "train_accuracy": 1.0
+}[?2004hroot@331c941a388d:/# 

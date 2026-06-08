@@ -1,0 +1,74 @@
+Trial glucose-anomaly-detection__cV5nqjV failed: Docker compose command failed for environment glucose-anomaly-detection. Command: docker compose --project-name glucose-anomaly-detection__cv5nqjv --project-directory /Users/aayushimallik/Desktop/biomedical-ds-eval/samples/glucose-anomaly-detection/environment -f /private/var/folders/ld/y0zf3lnd6_303tt6f8rhkddr0000gp/T/tmpv2sayhjt/glucose-anomaly-detection__cV5nqjV-docker-compose-resources.json -f /opt/homebrew/lib/python3.12/site-packages/harbor/environments/docker/docker-compose-build.yaml -f /private/var/folders/ld/y0zf3lnd6_303tt6f8rhkddr0000gp/T/tmp0u_unbq5/docker-compose-mounts.json build. Return code: 1. Stdout:  Image glucose-anomaly-detection__cv5nqjv-main Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 684B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 435B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/ubuntu:24.04
+#3 DONE 0.6s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/ubuntu:24.04@sha256:786a8b558f7be160c6c8c4a54f9a57274f3b4fb1491cf65146521ae77ff1dc54
+#5 resolve docker.io/library/ubuntu:24.04@sha256:786a8b558f7be160c6c8c4a54f9a57274f3b4fb1491cf65146521ae77ff1dc54 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 5.59kB done
+#6 DONE 0.0s
+
+#7 [2/6] RUN apt-get update && apt-get install -y     python3     python3-pip     python3-venv     && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [3/6] RUN python3 -m venv /opt/venv
+#8 CACHED
+
+#9 [4/6] RUN pip install pandas numpy
+#9 CACHED
+
+#10 [5/6] COPY data/build_inputs.py /build_inputs.py
+#10 DONE 0.0s
+
+#11 [6/6] RUN mkdir -p /data /output /logs/verifier     && python3 /build_inputs.py
+#11 1.565 Generated 2016 readings over 7 days
+#11 1.565 Time in range: 97.1%
+#11 1.565 Done: /data/glucose.csv
+#11 1.566 Traceback (most recent call last):
+#11 1.566   File "/build_inputs.py", line 156, in <module>
+#11 1.566     os.makedirs("/verifier", exist_ok=True)
+#11 1.566     ^^
+#11 1.566 NameError: name 'os' is not defined. Did you mean: 'ts'? Or did you forget to import 'os'?
+#11 ERROR: process "/bin/sh -c mkdir -p /data /output /logs/verifier     && python3 /build_inputs.py" did not complete successfully: exit code: 1
+------
+ > [6/6] RUN mkdir -p /data /output /logs/verifier     && python3 /build_inputs.py:
+1.565 Generated 2016 readings over 7 days
+1.565 Time in range: 97.1%
+1.565 Done: /data/glucose.csv
+1.566 Traceback (most recent call last):
+1.566   File "/build_inputs.py", line 156, in <module>
+1.566     os.makedirs("/verifier", exist_ok=True)
+1.566     ^^
+1.566 NameError: name 'os' is not defined. Did you mean: 'ts'? Or did you forget to import 'os'?
+------
+Dockerfile:17
+
+--------------------
+
+  16 |     COPY data/build_inputs.py /build_inputs.py
+
+  17 | >>> RUN mkdir -p /data /output /logs/verifier \
+
+  18 | >>>     && python3 /build_inputs.py
+
+  19 |     
+
+--------------------
+
+failed to solve: process "/bin/sh -c mkdir -p /data /output /logs/verifier     && python3 /build_inputs.py" did not complete successfully: exit code: 1
+
+. Stderr: None. 
